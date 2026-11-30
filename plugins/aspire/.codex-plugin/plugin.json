@@ -1,0 +1,10 @@
+{
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "description": "Debug a running .NET Aspire application through its CLI or MCP tools.",
+  "name": "aspire",
+  "skills": [
+    "./skills/tasks/"
+  ]
+}
