@@ -1,11 +1,11 @@
 ---
-name: errors-terminals
+name: error-handling-terminals
 description: Use when turning a Reunion Result or Option into an HTTP, worker or RPC response at a controller, endpoint or handler.
 ---
 
 # Result terminals
 
-Owns turning a Result or Option into a response at the one boundary that ends it. It applies to ASP.NET Core, worker and RPC edges that use Reunion carriers. The carriers are `errors-carriers`, and the RPC reverse mapping is `proto`.
+Owns turning a Result or Option into a response at the one boundary that ends it. It applies to ASP.NET Core, worker and RPC edges that use Reunion carriers. The carriers are `error-handling-carriers`, and the RPC reverse mapping is `proto`.
 
 ## Agreed
 

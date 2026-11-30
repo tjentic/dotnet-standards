@@ -1,5 +1,5 @@
 ---
-name: structure-single-service
+name: project-layout-single-service
 description: "Use when laying out a single-service .NET repository: its projects, optional hosts, test projects and project reference direction."
 ---
 
@@ -61,17 +61,17 @@ Project layout depends on the selected options. Conditional entries appear only 
 
 ### Projects and references
 
-- `Domain` holds entities, value objects and domain events, and references nothing. `Application` holds services, repository interfaces, DTOs and requests, and mappers, and references `Domain`; its services follow the application-service role in `structure-modules`. `Infrastructure` references `Application` and `Domain` and supplies the selected persistence. Why: dependencies then point inward, so the domain stays free of infrastructure. Source: Tommy's decision, as above.
+- `Domain` holds entities, value objects and domain events, and references nothing. `Application` holds services, repository interfaces, DTOs and requests, and mappers, and references `Domain`; its services follow the application-service role in `project-layout-modules`. `Infrastructure` references `Application` and `Domain` and supplies the selected persistence. Why: dependencies then point inward, so the domain stays free of infrastructure. Source: Tommy's decision, as above.
 - Selected `Web`, `Functions` and `Worker` projects are process entry points and composition roots, and each references `Application` and `Infrastructure` when selected. Durable Functions is an extension in `Functions`, not a separate process or project. Put integration fixture infrastructure in its own project. Source: Tommy's decision, as above.
 
 ### Host naming
 
-- "Api" is a module's endpoint layer (`X.Api` in `structure-modules`), and "Web" is the process host that serves the whole web API. Why: the two words name different things, so using one for both misleads. Source: Tommy's decision, as above.
+- "Api" is a module's endpoint layer (`X.Api` in `project-layout-modules`), and "Web" is the process host that serves the whole web API. Why: the two words name different things, so using one for both misleads. Source: Tommy's decision, as above.
 
 ```text
 <Name>.Web/              the process host: serves the whole web API
   <Name>.Web.csproj
-<Module>.Api/             a module's endpoint layer (structure-modules)
+<Module>.Api/             a module's endpoint layer (project-layout-modules)
   <Module>.Api.csproj
 ```
 

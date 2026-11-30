@@ -1,5 +1,5 @@
 ---
-name: structure-modules
+name: project-layout-modules
 description: "Use when laying out a modular .NET service or a layered shared library: layers, visibility, project naming, module facades and cross-module rules."
 ---
 
@@ -44,7 +44,7 @@ Api             → Application, Contracts, Kernel, ASP.NET
 
 ### Host and project naming
 
-- "Api" is a module's endpoint layer and "Web" is the process host that serves the whole web API (`structure-single-service`). A module's project names include the owning service segment, and genuinely cross-service shared libraries are unprefixed. A shared library takes the same per-layer folders without the `<Service>` segment and without an `Api` project. Source: Tommy's decision, as above.
+- "Api" is a module's endpoint layer and "Web" is the process host that serves the whole web API (`project-layout-single-service`). A module's project names include the owning service segment, and genuinely cross-service shared libraries are unprefixed. A shared library takes the same per-layer folders without the `<Service>` segment and without an `Api` project. Source: Tommy's decision, as above.
 
 ```text
 <Service>.Web/                       the process host: serves the whole web API

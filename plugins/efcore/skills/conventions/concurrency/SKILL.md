@@ -5,7 +5,7 @@ description: "Use when writing an EF Core write that can race: a concurrency tok
 
 # EF Core concurrency
 
-Owns EF Core write concurrency: optimistic tokens, conflict handling, pessimistic row locks and advisory locks. It applies to projects that use EF Core. `dotnet:repositories` owns lock method names, `dotnet:structure-modules` owns which module may lock which rows, and `persistence` owns commits and transaction scope.
+Owns EF Core write concurrency: optimistic tokens, conflict handling, pessimistic row locks and advisory locks. It applies to projects that use EF Core. `dotnet:repositories` owns lock method names, `dotnet:project-layout-modules` owns which module may lock which rows, and `persistence` owns commits and transaction scope.
 
 ## Agreed
 

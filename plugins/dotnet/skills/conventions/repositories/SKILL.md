@@ -47,7 +47,7 @@ public interface IOrderRepository
 
 - Repositories own storage queries, filtering, projection, persistence and the locks and enlistment that support them. Returned shape names follow `dtos`. Source: Tommy's decision, as above.
 - Application selection, resolution rules and the interpretation of several persisted inputs belong to an application collaborator, which consumes repository queries and exposes its own operation and outcomes. A project folder named Infrastructure can hold implementations on both sides of this boundary. Why: business rules stay out of the storage layer. Source: Tommy's decision, as above.
-- Single-row absence stays nullable in the repository. The consuming application boundary converts it by its own contract: ordinary presence or absence, a named rejection, or a guaranteed value. Projects that select Reunion follow `errors-carriers`. Extracting an operation into an application collaborator moves its return contract and caller handling along with its implementation, registration and name, and keeps its locking, cancellation and scope guarantees. Source: Tommy's decision, as above.
+- Single-row absence stays nullable in the repository. The consuming application boundary converts it by its own contract: ordinary presence or absence, a named rejection, or a guaranteed value. Projects that select Reunion follow `error-handling-carriers`. Extracting an operation into an application collaborator moves its return contract and caller handling along with its implementation, registration and name, and keeps its locking, cancellation and scope guarantees. Source: Tommy's decision, as above.
 
 ## Check
 

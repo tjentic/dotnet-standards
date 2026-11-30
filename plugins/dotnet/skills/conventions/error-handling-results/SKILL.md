@@ -1,11 +1,11 @@
 ---
-name: errors-results
+name: error-handling-results
 description: Use when declaring or changing an operation's typed error union, its error codes or messages, in a project that selects Reunion and Dunet.
 ---
 
 # Typed application errors
 
-Owns the shape of a typed, operation-owned error union and its published code. It applies to projects that select Reunion errors and Dunet unions. The choice of carrier is `errors-carriers`.
+Owns the shape of a typed, operation-owned error union and its published code. It applies to projects that select Reunion errors and Dunet unions. The choice of carrier is `error-handling-carriers`.
 
 ## Agreed
 

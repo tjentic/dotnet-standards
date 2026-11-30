@@ -34,7 +34,7 @@ Two jobs need two tools. Using the wrong one produces either a hand-rolled, wors
 | Input shape under FluentValidation | `Validate` / `ValidateAsync` on `IValidator<T>` | FluentValidation validation result |
 | Domain eligibility under Reunion | `ValidateCheckout` / `ValidateCheckoutAsync` on the domain validator | `Reunion.Validation.ValidationResult` |
 
-- Both report validity and diagnostics about the supplied candidate. A capability question is a `bool` predicate, not a validator. A collaborator that returns a selected or resolved application value uses its resolver contract and the carrier from `errors-carriers`. Loading data and checking rules can happen in either implementation; the responsibility and returned outcome decide which contract the caller consumes. Source: Tommy's decision, as above.
+- Both report validity and diagnostics about the supplied candidate. A capability question is a `bool` predicate, not a validator. A collaborator that returns a selected or resolved application value uses its resolver contract and the carrier from `error-handling-carriers`. Loading data and checking rules can happen in either implementation; the responsibility and returned outcome decide which contract the caller consumes. Source: Tommy's decision, as above.
 
 ### The `ValidationResult` carrier
 
@@ -65,7 +65,7 @@ return orderModule.GetByIdAsync(orderId)
         errors => new CheckoutError.Invalid(errors));
 ```
 
-- The owning error union keeps the payload in its definition (see `errors-results`):
+- The owning error union keeps the payload in its definition (see `error-handling-results`):
 
 ```csharp
 [Union(EnableImplicitConversions = false)]

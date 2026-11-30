@@ -1,5 +1,5 @@
 ---
-name: errors-carriers
+name: error-handling-carriers
 description: Use when choosing a return type for a .NET operation (Result, UnitResult, Option, nullable, collection or bool), or constructing, observing or composing Reunion carriers.
 ---
 
@@ -37,7 +37,7 @@ Pick the return type from the decisions the caller must make.
 - The exposed responsibility and the caller's decisions select the carrier, not the project's name. A project called Infrastructure can implement both persistence and application collaborators. Repository and provider lookups return `T?`; application resolver, service, domain, module-facade and published client contracts expose intentional present-or-absent outcomes as `Option<T>`. Moving an operation across that boundary changes its return contract and all its observers. Commands and queries with named rejections use a Result. A guaranteed value stays a plain value, and an optional DTO property stays nullable rather than an Option per field, converted once at that boundary; group values that share a lifetime into one nullable value object. Source: Tommy's decision, as above.
 - Use `bool` only for a real predicate such as `CanAuthenticate`; a command must not return `bool` when `false` hides several caller actions. A `TryGet…` in the BCL shape is a narrower exception owned by `domain-values`. Don't manufacture a Result for uniformity when every expected outcome is meant to look the same to the caller, such as a login where a bad credential and an unknown account are both ordinary absence, to avoid an account-enumeration branch. Source: Tommy's decision, as above.
 - A lookup that becomes an HTTP 404 doesn't automatically need a Result. `GetDetailsByIdAsync` may return `Option<T>` when found and absent are the whole application contract and the HTTP terminal owns the `None`-to-404 policy. Use a `NotFound` error case when the missing resource is one of several failures, carries useful detail, or must stay distinguishable outside that terminal. Source: Tommy's decision, as above.
-- `Result<TValue>` and non-generic `Result` carry string errors. Keep them for private, low-level flows where a string is the complete local contract; module, application, service and published client operations with expected failures use an operation-owned `TError` (see `errors-results`). Source: Tommy's decision, as above.
+- `Result<TValue>` and non-generic `Result` carry string errors. Keep them for private, low-level flows where a string is the complete local contract; module, application, service and published client operations with expected failures use an operation-owned `TError` (see `error-handling-results`). Source: Tommy's decision, as above.
 - Don't overclaim safety. `Option<T>` is a distinct runtime value with a non-null payload, while nullable annotations are compiler flow analysis over the same reference type. Option forces conditional payload extraction but can't stop a caller ignoring the returned value or a `TryGetValue` boolean. Source: Tommy's decision, as above.
 
 ### Boundaries
@@ -110,7 +110,7 @@ public Task<Result<Checkout, CheckoutError>> CheckoutAsync(int orderId, int quan
 RefundResponse? refund = refundOption.ToNullable(value => new RefundResponse(value.RefundId));
 ```
 
-- Composition is fail-fast and combinators don't catch exceptions, so cancellation, dependency failures and faults take the exception path unless an infrastructure adapter normalizes a known dependency condition. Normalize to the operation's typed error only when dependency unavailability is an expected outcome callers can act on. When transport retry, dead-lettering or 503 and 504 policy owns the failure, keep the explicit dependency exception (see `errors-terminals`). Source: Tommy's decision, as above.
+- Composition is fail-fast and combinators don't catch exceptions, so cancellation, dependency failures and faults take the exception path unless an infrastructure adapter normalizes a known dependency condition. Normalize to the operation's typed error only when dependency unavailability is an expected outcome callers can act on. When transport retry, dead-lettering or 503 and 504 policy owns the failure, keep the explicit dependency exception (see `error-handling-terminals`). Source: Tommy's decision, as above.
 - Where Reunion's `net11.0` asset exposes native unions, prefer an exhaustive `switch` when the cases drive materially different terminal behaviour (`Some<WarehouseDetails>(var details) => Render(details)`, `None => NotFound()`). It changes how a value is observed, not which carrier you choose; repositories, EF, serialization and nullable framework APIs still use `T?`. Source: Tommy's decision, as above.
 
 ### Never introduce
