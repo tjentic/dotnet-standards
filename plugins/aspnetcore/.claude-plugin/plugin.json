@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aspnetcore",
+  "description": "Apply the ASP.NET Core conventions to HTTP APIs and access control: contracts, routes, rate limiting and authorization.",
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "skills": [
+    "./skills/conventions/"
+  ]
+}

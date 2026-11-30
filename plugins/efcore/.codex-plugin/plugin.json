@@ -1,0 +1,10 @@
+{
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "description": "Apply the EF Core conventions to .NET data access: persistence, queries, specifications, concurrency, multitenancy and event dispatch.",
+  "name": "efcore",
+  "skills": [
+    "./skills/conventions/"
+  ]
+}

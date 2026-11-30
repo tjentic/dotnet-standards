@@ -1,0 +1,11 @@
+{
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "description": "Apply the .NET engineering conventions to implementation and review of C# code.",
+  "name": "dotnet",
+  "skills": [
+    "./skills/conventions/",
+    "./skills/tasks/"
+  ]
+}

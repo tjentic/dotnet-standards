@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aspire",
+  "description": "Debug a running .NET Aspire application through its CLI or MCP tools.",
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "skills": [
+    "./skills/tasks/"
+  ]
+}

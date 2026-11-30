@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "efcore",
+  "description": "Apply the EF Core conventions to .NET data access: persistence, queries, specifications, concurrency, multitenancy and event dispatch.",
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "skills": [
+    "./skills/conventions/"
+  ]
+}

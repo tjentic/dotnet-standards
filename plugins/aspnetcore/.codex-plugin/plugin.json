@@ -1,0 +1,10 @@
+{
+  "author": {
+    "name": "Tommy Seery"
+  },
+  "description": "Apply the ASP.NET Core conventions to HTTP APIs and access control: contracts, routes, rate limiting and authorization.",
+  "name": "aspnetcore",
+  "skills": [
+    "./skills/conventions/"
+  ]
+}
