@@ -31,12 +31,14 @@ public sealed class OrderQueryBuilder
 }
 ```
 
+Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`efcore:query-building`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/efcore/contract/query-building/SKILL.md). A rule that cites a reference also rests on that decision.
+
 ## Agreed
 
-- Name the composition-only collaborator `<Subject>QueryBuilder` with a `Build(source, parameters)` method. Reserve [`IQueryProvider`](https://learn.microsoft.com/en-us/dotnet/api/system.linq.iqueryprovider) for LINQ provider infrastructure, and don't put `DI` in the name, which describes how the service is built and not its job. Reuse an existing shared builder interface when the product has one, and add no generic framework. `Where` is the query-application step here; use the selected shared evaluator when that API owns application. Why: no universally accepted name exists for this role, so one house name keeps it recognizable. Source: Tommy's decision, TJ Agents [`efcore:query-building`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/efcore/contract/query-building/SKILL.md).
-- The builder's logic is reusable across calls, but each returned `IQueryable` is a new deferred, context-bound expression for that operation. Never keep it, its source, the request, specifications or resolved values in the service's fields. Why: a query is bound to a short-lived, non-thread-safe context. Source: EF Core [how queries work](https://learn.microsoft.com/en-us/ef/core/querying/how-query-works) and [DbContext lifetime](https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/); Tommy's decision, as above.
-- Keep the query on the EF provider's path: no `ToList`, `AsEnumerable`, compiled delegates, blocking I/O or terminal async operation inside `Build`. Resolve inputs that need I/O in the owning async operation, with cancellation, before calling the synchronous composition. Source: Tommy's decision, as above.
-- The repository supplies its live context's source and materializes the query with cancellation. The application receives rows, and the deferred `IQueryable` stays inside data access (see `persistence`). Keep the operation's tracking, projection and count and paging semantics when you extend the builder. Source: Tommy's decision, as above.
+- Name the composition-only collaborator `<Subject>QueryBuilder` with a `Build(source, parameters)` method. Reserve [`IQueryProvider`](https://learn.microsoft.com/en-us/dotnet/api/system.linq.iqueryprovider) for LINQ provider infrastructure, and don't put `DI` in the name, which describes how the service is built and not its job. Reuse an existing shared builder interface when the product has one, and add no generic framework. `Where` is the query-application step here; use the selected shared evaluator when that API owns application. Why: it is a house recommendation, because the research found no universally accepted name for this exact DI role.
+- The builder's logic is reusable across calls, but each returned `IQueryable` is a new deferred, context-bound expression for that operation. Never keep it, its source, the request, specifications or resolved values in the service's fields. Why: a query is bound to a short-lived, non-thread-safe context. Source: EF Core [how queries work](https://learn.microsoft.com/en-us/ef/core/querying/how-query-works) and [DbContext lifetime](https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/).
+- Keep the query on the EF provider's path: no `ToList`, `AsEnumerable`, compiled delegates, blocking I/O or terminal async operation inside `Build`. Resolve inputs that need I/O in the owning async operation, with cancellation, before calling the synchronous composition. The source gives no reason.
+- The repository supplies its live context's source and materializes the query with cancellation. The application receives rows, and the deferred `IQueryable` stays inside data access (see `persistence`). Keep the operation's tracking, projection and count and paging semantics when you extend the builder. The source gives no reason.
 
 ```csharp
 public sealed class OrderRepository
@@ -59,7 +61,8 @@ public sealed class OrderRepository
 
 ### Lifetimes
 
-- Register builders and their dependencies, not leaf specifications, and follow `dotnet:dependency-injection` for registration. A builder can be a singleton when it stores only thread-safe singletons, such as the clock above; a builder that needs a scoped dependency is scoped. Never capture a scoped context, a request or tenant accessor, or a context-backed query in a singleton. Passing the source into `Build` doesn't allow keeping it or using the context concurrently. `AddDbContext` registers the context as scoped, and the repository shares that scope. Why: a singleton holding a scoped object pins it for the process lifetime. Source: Tommy's decision, as above.
+- Register builders and their dependencies, not leaf specifications, and follow `dotnet:dependency-injection` for registration. A builder can be a singleton when it stores only thread-safe singletons, such as the clock above; a builder that needs a scoped dependency is scoped. `AddDbContext` registers the context as scoped, and the repository shares that scope. Why: the builder above can be a singleton because it stores only the thread-safe singleton clock.
+- Never capture a scoped context, a request or tenant accessor, or a context-backed query in a singleton. Passing the source into `Build` doesn't allow keeping it or using the context concurrently. The source gives no reason.
 
 ```csharp
 public static class OrderServices
@@ -76,7 +79,7 @@ public static class OrderServices
 }
 ```
 
-`configureDatabase` supplies the application's selected EF provider. Source: Tommy's decision, as above; Ardalis [specification evaluator](https://specification.ardalis.com/usage/use-specification-repository-pattern.html) for applying criteria without placing service resolution inside them.
+`configureDatabase` supplies the application's selected EF provider. Source: Ardalis [specification evaluator](https://specification.ardalis.com/usage/use-specification-repository-pattern.html) for applying criteria without placing service resolution inside them.
 
 ## Check
 

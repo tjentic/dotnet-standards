@@ -1,20 +1,53 @@
 # .NET standards
 
-Conventions for writing and reviewing .NET code, ported from TJ Agents' `dotnet` and `aspire` repositories and rewritten to the current standards. Each rule keeps its reason and its source. A project selects the plugins it uses, and any coding agent can read them.
+Conventions for writing and reviewing .NET code, ported from TJ Agents' `dotnet` and `aspire` repositories and rewritten to the current standards. A project selects the plugins it uses, and any coding agent can read them.
 
-The sources are the TJ Agents `dotnet` repository at [`8aadd89`](https://github.com/tj-agents/dotnet/tree/8aadd894a6cfe3820a1582b3abc58cc7356ae189) (private) and `aspire` at [`17fbb2e`](https://github.com/tj-agents/aspire/tree/17fbb2ed7d6324bf0a57c3e08c824bc44cd8e045).
+```mermaid
+---
+config:
+  markdownAutoWrap: false
+  flowchart:
+    wrappingWidth: 400
+---
+flowchart TB
+    Agent([Coding agent]):::outside
+    Market[[tjentic marketplace]]:::outside
+    TJA[(TJ Agents repositories, private)]:::outside
+    subgraph Repo[dotnet-standards]
+        Dotnet[dotnet plugin]:::inside
+        Efcore[efcore plugin]:::inside
+        Asp[aspnetcore plugin]:::inside
+        Aspire[aspire plugin]:::inside
+        Check[plugin check in CI]:::inside
+    end
+
+    Agent -->|1 installs a plugin from| Market
+    Market -->|2 pins a commit of| Repo
+    Agent -->|3 reads skills from| Dotnet
+    Efcore -->|depends on| Dotnet
+    Asp -->|depends on| Dotnet
+    Aspire -->|depends on| Dotnet
+    TJA -->|rules ported from| Repo
+    Check -->|verifies layout and frontmatter of| Repo
+
+    classDef inside fill:#1F6FEB,stroke:#0B3D91,color:#FFFFFF
+    classDef outside fill:#F2CC60,stroke:#9A6700,color:#1F2328
+```
+
+To start, select `dotnet` in a project with the plugin list from the tjentic marketplace, then open a session and invoke a skill such as `dotnet:naming`. The marketplace entries for these plugins are added separately.
+
+Each rule keeps its source. It also keeps its reason where the source gives one, and says so where it doesn't. The sources are the TJ Agents `dotnet` repository at [`8aadd89`](https://github.com/tj-agents/dotnet/tree/8aadd894a6cfe3820a1582b3abc58cc7356ae189) (private) and `aspire` at [`17fbb2e`](https://github.com/tj-agents/aspire/tree/17fbb2ed7d6324bf0a57c3e08c824bc44cd8e045).
 
 ## Plugins
 
 | Plugin | For | Skills |
 | --- | --- | --- |
-| `dotnet` | Any C# and .NET code | 40 conventions and 4 tasks |
+| `dotnet` | Any C# and .NET code | 37 conventions and 4 tasks |
 | `efcore` | Projects that use EF Core, alongside `dotnet` | 6 conventions |
+| `aspnetcore` | ASP.NET Core HTTP APIs, alongside `dotnet` | 2 conventions |
 | `aspire` | Projects that use .NET Aspire, alongside `dotnet` | 1 task |
 
-`http-api` and `authorization` are in `dotnet` for now, where TJ Agents had them. They may move to an `aspnetcore` plugin later.
-
-A convention is a rule set, and a task is a procedure that needs judgement. A convention applies to a stack only when the project selects it: a skill that names Reunion, Dunet, FluentValidation, xUnit or Aspire applies to projects that use them. The marketplace entries for these plugins are added separately.
+A convention is a rule set, and a task is a procedure that needs judgement. A skill that names a library or architecture (Reunion, Dunet, FluentValidation, xUnit, Aspire, modules) applies only to projects that use it.
 
 ## `dotnet` conventions
 
@@ -22,31 +55,29 @@ A convention is a rule set, and a task is a procedure that needs judgement. A co
 | --- | --- |
 | Style and naming | `code-style`, `naming`, `fields`, `comments`, `code-excerpts`, `dtos`, `mapping` |
 | Layout | `project-layout`, `project-layout-single-service`, `project-layout-modules` |
-| Domain | `domain-design`, `domain-ddd`, `domain-values`, `domain-events` |
+| Domain | `domain-ddd`, `domain-values`, `domain-events` |
 | Errors | `error-handling`, `error-handling-carriers`, `error-handling-results`, `error-handling-terminals` |
-| Data and boundaries | `repositories`, `unit-of-work`, `validation`, `messaging`, `microservice-boundaries`, `proto`, `http-api`, `authorization` |
+| Data and boundaries | `repositories`, `unit-of-work`, `validation`, `messaging`, `microservice-boundaries`, `proto` |
 | Composition | `dependency-injection`, `dependency-selection`, `keyed-strategies`, `keyed-unions`, `logging`, `parallelism` |
 | Seeding | `seeding-scope`, `seeding-state` |
 | Testing | `testing`, `testing-unit`, `testing-integration`, `testing-e2e` |
+| Build | `toolchain` |
 | Design | `design-checklist` |
 
 The tasks are `debug-integration`, `debug-e2e-api`, `debug-e2e-ui` and `debug-e2e`.
 
-## `efcore`
+## Other plugins
 
-`persistence`, `query-building`, `specification`, `concurrency`, `multitenancy` and `event-dispatch`.
-
-## `aspire`
-
-The `debug` task inspects a running Aspire application through its CLI or MCP tools.
+- `efcore`: `persistence`, `query-building`, `specification`, `concurrency`, `multitenancy` and `event-dispatch`.
+- `aspnetcore`: `http-api`, which holds the `Request` and `Response` naming, and `authorization`.
+- `aspire`: the `debug` task inspects a running Aspire application through its CLI or MCP tools.
 
 ## Not yet ported
 
-The following wait for a decision, so they are not here. See the pull request that added this repository for the reasons.
-
-- `libraries-selected`, the library choices for a full application stack.
-- `toolchain`, because TJ Agents' `build` skill held no rules.
+- `domain-design`, the one core convention missing: TJ Agents' `domain/design` skill held no rules, only routing.
+- `libraries-selected`: the library choices for a full application stack, and its "deliberately not used" list, until a project selects them.
 - The project scaffold, which should become a generator in `src/`.
+- A script that reconciles an end-to-end suite's checked-in baseline of passing and failing scenarios.
 - The learning material, which belongs in a concept map.
 
 ## Working on this repository

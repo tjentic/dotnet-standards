@@ -5,7 +5,9 @@ description: "Use when laying out a single-service .NET repository: its projects
 
 # Single-service structure
 
-Owns the single-service repository layout, the optional host projects and the project reference direction. It applies only to the single-service architecture.
+Owns the single-service repository layout, the optional host projects and the project reference direction. It applies only to the single-service architecture. Host naming is `project-layout`.
+
+Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:structure-single-service`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/structure/single-service/SKILL.md). A rule that cites a reference also rests on that decision.
 
 ## Agreed
 
@@ -57,23 +59,12 @@ Project layout depends on the selected options. Conditional entries appear only 
       ApiFixture.cs
 ```
 
-- Put production projects in `src` and test projects in `tests`. Root files pin tooling (`global.json`), centralize package versions (`Directory.Packages.props`), configure formatting (`.editorconfig`) and provide CI. The paired instruction files describe the selected architecture. Source: Tommy's decision, TJ Agents [`dotnet:structure-single-service`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/structure/single-service/SKILL.md).
+- Put production projects in `src` and test projects in `tests`. Root files pin tooling (`global.json`), centralize package versions (`Directory.Packages.props`), configure formatting (`.editorconfig`) and provide CI. The paired instruction files describe the selected architecture. The source gives no reason.
 
 ### Projects and references
 
-- `Domain` holds entities, value objects and domain events, and references nothing. `Application` holds services, repository interfaces, DTOs and requests, and mappers, and references `Domain`; its services follow the application-service role in `project-layout-modules`. `Infrastructure` references `Application` and `Domain` and supplies the selected persistence. Why: dependencies then point inward, so the domain stays free of infrastructure. Source: Tommy's decision, as above.
-- Selected `Web`, `Functions` and `Worker` projects are process entry points and composition roots, and each references `Application` and `Infrastructure` when selected. Durable Functions is an extension in `Functions`, not a separate process or project. Put integration fixture infrastructure in its own project. Source: Tommy's decision, as above.
-
-### Host naming
-
-- "Api" is a module's endpoint layer (`X.Api` in `project-layout-modules`), and "Web" is the process host that serves the whole web API. Why: the two words name different things, so using one for both misleads. Source: Tommy's decision, as above.
-
-```text
-<Name>.Web/              the process host: serves the whole web API
-  <Name>.Web.csproj
-<Module>.Api/             a module's endpoint layer (project-layout-modules)
-  <Module>.Api.csproj
-```
+- `Domain` holds entities, value objects and domain events, and references nothing. `Application` holds services, repository interfaces, DTOs and requests, and mappers, and references `Domain`; its services follow the application-service role in `project-layout-modules`. `Infrastructure` references `Application` and `Domain` and supplies the selected persistence. The source gives no reason.
+- Selected `Web`, `Functions` and `Worker` projects are process entry points and composition roots, and each references `Application` and `Infrastructure` when selected. Durable Functions is an extension in `Functions`, not a separate process or project. Put integration fixture infrastructure in its own project. The source gives no reason.
 
 ## Check
 

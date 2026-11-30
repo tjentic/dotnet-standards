@@ -5,11 +5,13 @@ description: Use when naming a C# data shape that carries values between callers
 
 # DTO naming
 
-Owns the words for data shapes carried between callers. A shape that fits none of these takes the plain domain noun. Repository projections follow `repositories`, and HTTP and gRPC bodies follow `proto` and the HTTP API conventions.
+Owns the words for data shapes carried between callers. A shape that fits none of these takes the plain domain noun. Repository projections follow `repositories`, and HTTP and gRPC bodies follow `proto` and `aspnetcore:http-api`.
+
+Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:dtos`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/dtos/SKILL.md). A rule that cites a reference also rests on that decision.
 
 ## Agreed
 
-- Name a data shape with the word that fits its row. Why: a fixed set of words tells the reader what a type is for before they open it. Source: Microsoft's web API tutorial (`TodoItem` and `TodoItemDTO`) and dotnet/eShop (`Order`, `OrderSummary`); Tommy's decision, TJ Agents [`dotnet:dtos`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/dtos/SKILL.md).
+- Name a data shape with the word that fits its row. Source: Microsoft's web API tutorial (`TodoItem` and `TodoItemDTO`) and dotnet/eShop (`Order`, `OrderSummary`). The source gives no reason.
 
 | Word | Use when |
 |---|---|
