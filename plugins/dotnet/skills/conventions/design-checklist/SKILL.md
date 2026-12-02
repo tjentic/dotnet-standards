@@ -5,7 +5,7 @@ description: Use when writing or reviewing the design of a .NET change, to check
 
 # .NET design checklist
 
-Owns what a design for .NET code must decide. The `dev:design` convention says which work needs a design and what every design contains, and `dev:write-design` applies this list. Answer each decision below in the design, or say why it doesn't apply. Each item lists decisions that the convention linked beside it makes, and adds no rule of its own. Several conventions apply only when the project selects their library or architecture, and the item says so. The checklist has no TJ Agents source, because TJ Agents had none for .NET.
+Owns what a design for .NET code must decide. `design:levels` says which work needs a design, and `design:approach` says what every design contains and how much of this list a design at each level answers. Answer each decision below in the design, never in the requirements, or say why it doesn't apply. Each item lists decisions that the convention linked beside it makes, and adds no rule of its own. Several conventions apply only when the project selects their library or architecture, and the item says so. The checklist has no TJ Agents source, because TJ Agents had none for .NET.
 
 Why: a design comes before code (Tommy, 2026-11-30), and these are the decisions the conventions here require a design to settle. The source gives no other reason.
 
