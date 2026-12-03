@@ -5,6 +5,8 @@ description: Use when deciding who stages changes, who commits, or what envelope
 
 # Unit of work
 
+Owns who stages, who commits, and the envelope a commit runs in.
+
 With EF Core the `DbContext` is the unit of work, and several flushes or contexts follow `efcore:persistence`.
 
 ```csharp

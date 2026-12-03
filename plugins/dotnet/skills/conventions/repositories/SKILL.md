@@ -5,6 +5,8 @@ description: Use when naming a repository or store, naming its query and write m
 
 # Repository naming and contracts
 
+Owns repository names, query and write verbs, storage return shapes, and the boundary with the application.
+
 Applies wherever a project exposes repositories, with no ORM, tenancy, result library or dispatch architecture required. Shared identifiers follow `naming`. EF Core practice is `efcore:persistence`, and a product's own repository base hierarchy belongs to its standards.
 
 ```csharp

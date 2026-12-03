@@ -5,6 +5,8 @@ description: Use when choosing a return type for a .NET operation (Result, UnitR
 
 # Result and Option carriers
 
+Owns choosing and composing the Reunion `Result` and `Option` carriers across a .NET service.
+
 Applies to projects that select Reunion. Where an expected failure becomes an exception instead is `error-handling`.
 
 Reunion is the single carrier family: `Result`, `Result<TValue>`, `Result<TValue, TError>`, `UnitResult<TError>`, `Option<T>`, their named cases, and the composition, collection and task extensions. Code using another carrier or an older construction style is migration debt, not precedent.

@@ -5,6 +5,8 @@ description: Use when deciding whether a .NET test belongs at the unit tier, or 
 
 # Unit tests
 
+Owns when a test belongs at the unit tier, plus the xUnit shape and how the system under test is built.
+
 Applies to projects that use xUnit for deterministic core logic. Naming and the assertion library are `testing`, and the field rules in `fields` apply as in production code.
 
 ```csharp

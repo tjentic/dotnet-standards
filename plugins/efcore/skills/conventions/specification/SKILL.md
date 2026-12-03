@@ -5,6 +5,8 @@ description: Use when writing an EF Core specification, composing predicates, or
 
 # EF Core specifications
 
+Owns constructor-bound specification criteria, expression composition and evaluator boundaries in EF Core queries.
+
 Specifications are parameter objects, not DI services, and can be used outside EF Core. Composition around them is `query-building`.
 
 ```csharp

@@ -5,6 +5,8 @@ description: Use when naming a .NET test or choosing an assertion library at the
 
 # .NET testing
 
+Owns test naming and the assertion library for every test tier.
+
 Tier authoring rules are `testing-unit`, `testing-integration` and `testing-e2e`.
 
 ## Names

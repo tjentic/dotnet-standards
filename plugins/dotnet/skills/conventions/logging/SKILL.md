@@ -5,6 +5,8 @@ description: Use when adding or changing logging in a .NET project that uses Mic
 
 # Logging
 
+Owns the project's `Log.cs`, its source-generated `[LoggerMessage]` methods, and the observability rule.
+
 - Every log message is a source-generated `[LoggerMessage]` method, in place of inline `logger.LogInformation`, `LogWarning` or `LogError` calls. Each project owns one `Log.cs`, an `internal static partial class Log`, with one method per message, called as `logger.PublishedOrderEvents(count)`.
 
 ```csharp

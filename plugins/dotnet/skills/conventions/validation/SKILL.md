@@ -5,6 +5,8 @@ description: Use when validating input shape with FluentValidation, checking dom
 
 # Validation
 
+Owns the split between input-shape validation and domain-eligibility validation, how each is invoked, and how validation composes into a Result.
+
 Applies to projects that use FluentValidation and Reunion validation results. Class names follow `naming`. Two jobs need two tools: FluentValidation for input shape, a hand-written validator for domain eligibility.
 
 ## Input shape is FluentValidation

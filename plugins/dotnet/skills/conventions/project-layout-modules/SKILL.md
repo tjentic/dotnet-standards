@@ -5,6 +5,8 @@ description: "Use when laying out a modular .NET service or a layered shared lib
 
 # Module structure
 
+Owns module and library layering, visibility, project naming and the cross-module rules.
+
 Applies only to a modular service or layered shared-library architecture. It covers **modules** (a unit of audience-facing functionality) and **shared libraries** not tied to one module's data; the layering is the same, except that several modules or services consume a shared library.
 
 ## Layers

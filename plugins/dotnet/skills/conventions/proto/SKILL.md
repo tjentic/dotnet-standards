@@ -5,6 +5,8 @@ description: "Use when writing or changing a gRPC service or client with Protobu
 
 # gRPC and Protobuf
 
+Owns proto and C# naming, mapper ownership, what may cross the wire, and client error mapping.
+
 Applies to a service that owns or consumes a `.proto`. Whether a hop is gRPC at all is `microservice-boundaries`.
 
 ## Proto names are wire vocabulary

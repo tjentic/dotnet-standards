@@ -5,6 +5,8 @@ description: Use when declaring a C# field, writing a constructor, choosing betw
 
 # Fields and member qualification
 
+Owns how a type spells, declares and qualifies its own state and inherited members.
+
 What a field is called is `naming`; this owns its spelling. This house style differs from Microsoft's `_camelCase`, `s_camelCase` and `t_camelCase`; a codebase that follows Microsoft's default drops this convention and keeps `naming`. The `.editorconfig` carries the enforceable half: a private-field `camel_case` naming rule with `dotnet_diagnostic.IDE1006.severity = error`, and `dotnet_style_qualification_for_field = false:error`.
 
 - Private fields carry no underscore prefix, and `this.` appears only where a constructor parameter has the member's name and would shadow it. The build doesn't report a stray `this.` (IDE0003), so review catches it.

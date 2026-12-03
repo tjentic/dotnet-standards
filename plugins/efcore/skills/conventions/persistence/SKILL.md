@@ -5,6 +5,8 @@ description: "Use when writing EF Core data access: repositories and IQueryable,
 
 # EF Core persistence
 
+Owns EF Core data-access practice: query surfaces, cancellation, table naming, commits and migrations.
+
 `specification` owns parameterized criteria, `query-building` injected query composition, and `concurrency` tokens and row locks. `dotnet:repositories` owns repository names, verbs, return shapes and the boundary to application collaborators. A product's repository base hierarchy and unit-of-work types belong to its standards.
 
 ## Query surface and cancellation

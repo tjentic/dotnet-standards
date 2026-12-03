@@ -5,6 +5,8 @@ description: "Use when writing or reviewing general C# style: null checks, popul
 
 # C# code style
 
+Owns the general C# style rules every codebase shares.
+
 Opinionated conventions have their own skills: `fields` for field spelling, `domain-values` for small value types, `logging` for the `CA1848` rule.
 
 ## Enforce by tool where a tool can

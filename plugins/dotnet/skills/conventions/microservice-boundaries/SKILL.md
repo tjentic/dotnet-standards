@@ -5,6 +5,8 @@ description: Use when deciding what a .NET service may depend on, how two servic
 
 # Service boundaries and communication
 
+Owns what a .NET service may depend on, how services talk to each other, and the protocol decision table.
+
 Applies to distributed services. The messaging role is `messaging` and the Protobuf conventions are `proto`.
 
 ## Two kinds of service

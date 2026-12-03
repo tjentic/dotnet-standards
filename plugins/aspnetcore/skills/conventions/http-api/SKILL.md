@@ -5,6 +5,8 @@ description: "Use when writing or changing an ASP.NET Core HTTP API: DTO or Resp
 
 # HTTP API contracts
 
+Owns the shape of an HTTP contract: when a type is a DTO or a `Response`, write-input `Request` records, route vocabulary, idempotency and rate limiting.
+
 Applies to ASP.NET Core HTTP APIs. The words for data shapes (`Dto`, `Summary`, `Pagination<T>`) are `dotnet:dtos`. `Request` and `Response` describe the boundary contract, while the application keeps its domain-shaped payloads.
 
 ## Services return DTOs, and only the Api layer speaks HTTP

@@ -5,6 +5,8 @@ description: Use when publishing integration events through an outbox or writing
 
 # Messaging
 
+Owns the integration-event publisher role and the processor that pumps a broker subscription.
+
 Applies to services that publish or consume integration events through a message broker. `domain-events` owns the boundary between domain and integration events and the pre-commit translation, including broker events the same service's own worker consumes. The class that reacts to a message is its `<Event>Handler`.
 
 ## Publish through the one generic publisher
