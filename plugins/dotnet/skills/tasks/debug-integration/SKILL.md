@@ -20,3 +20,7 @@ Where the failure may predate your change, establish that before fixing it.
 ```text
 Failing test -> read its assertion, server output and stack trace -> re-run the exact failure.
 ```
+
+## Check
+
+Check that the cause was fixed with the test, its assertion and its real dependency kept, and that the exact failure and then its owning integration project pass.

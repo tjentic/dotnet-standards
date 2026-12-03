@@ -20,3 +20,7 @@ Where the failure may predate your change, establish that before fixing it.
 ```text
 Browser timeout -> confirm stack readiness -> inspect HTTP, RPC and resource logs -> inspect the trace.
 ```
+
+## Check
+
+Check that the stack was ready before a timeout was read, that the cause was fixed with timeouts and ignore lists unchanged, and that the scenario and then its owning browser suite pass.

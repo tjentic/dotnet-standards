@@ -18,3 +18,7 @@ Where a failure may predate your change, establish that first, and check the exa
 ```text
 Service tier -> repair every failure -> browser tier -> report both results at one source revision.
 ```
+
+## Check
+
+Check that the service tier passed before the browser tier ran, and that both tiers' counts and results are reported against one source revision.
