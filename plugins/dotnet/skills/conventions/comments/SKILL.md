@@ -5,17 +5,11 @@ description: Use when adding or reviewing a comment or XML documentation on a C#
 
 # Comments and XML documentation
 
-Owns the C# mechanics of a comment or XML doc once it has earned its place. The policy that a comment is rare, and that the reason for a change lives in its commit message, is general and not owned here.
-
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:comments`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/comments/SKILL.md). A rule that cites a reference also rests on that decision.
-
-## Agreed
-
-- A why-comment is one `//` line where it can be. The rare comment that needs several lines is one `/* */` block, never stacked `//` lines. Put it on its own line above the statement, or inline after it with one space, and never pad with spaces to align comments in a column. The source gives no reason.
-- Add a `<summary>` only for a member a reader would otherwise misuse: real ambiguity, a non-obvious constraint, an ordering or safety subtlety, an API contract. A summary that restates the member's name earns its deletion. The source gives no reason.
-- Document the interface and never its implementation. The contract lives on the interface; the implementing class stays bare unless the implementation itself has a quirk the interface can't speak to, such as a specific algorithm or a workaround. Why: two summaries saying the same thing are drift waiting to happen.
-- Where a type or member is documented, use an XML doc comment (`/// <summary>`), not a `//` line, and keep `//` for short notes inside method bodies. Cross-reference with `<see cref="…"/>` and `<see langword="null"/>`, and use `<c>Name</c>` for a type the declaring assembly can't reference, which avoids an unresolved-cref warning. The source gives no reason.
-- Open a summary with what the thing is, in plain words: "A snapshot of the agreement, frozen at acceptance." beats terse jargon about columns being copies. Name the kind of thing ("a snapshot of X", "a cache of X", "a guard that…") and add only the constraint that matters. Why: a good "X of Y" opener usually carries the whole summary on its own.
+- A why-comment is one `//` line where it can be. The rare comment that needs several lines is one `/* */` block, in place of stacked `//` lines. Put it on its own line above the statement, or inline after it with one space, unpadded to align in a column.
+- Add a `<summary>` only for a member a reader would otherwise misuse: real ambiguity, a non-obvious constraint, an ordering or safety subtlety, an API contract.
+- Document the interface, not its implementation. The implementing class stays bare unless it has a quirk the interface can't speak to, such as a specific algorithm or a workaround.
+- Document a type or member with an XML doc comment (`/// <summary>`), and keep `//` for short notes inside method bodies. Cross-reference with `<see cref="…"/>` and `<see langword="null"/>`, and use `<c>Name</c>` for a type the declaring assembly can't reference.
+- Open a summary with what the thing is, in plain words ("A snapshot of the agreement, frozen at acceptance."): name the kind of thing ("a snapshot of X", "a cache of X", "a guard that…") and add only the constraint that matters.
 
 ```csharp
 // CORRECT: documents the member's non-obvious constraint
@@ -32,4 +26,4 @@ Guid TenantId { get; set; }
 
 ## Check
 
-For each comment in the change, check that it states a reason the code can't, that no interface and implementation both carry a summary, and that a documented member uses `///`.
+Check that each comment states a reason the code can't, that no interface and implementation both carry a summary, and that a documented member uses `///`.

@@ -5,23 +5,19 @@ description: "Use when writing or reviewing general C# style: null checks, popul
 
 # C# code style
 
-Owns the general C# style rules every codebase shares. Opinionated conventions have their own skills: `fields` for field spelling, `domain-values` for small value types, `logging` for the `CA1848` rule.
+Opinionated conventions have their own skills: `fields` for field spelling, `domain-values` for small value types, `logging` for the `CA1848` rule.
 
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:style`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/style/SKILL.md). A rule that cites a reference also rests on that decision.
+## Enforce by tool where a tool can
 
-## Agreed
+A style rule an analyzer can express goes in the repository's `.editorconfig` at `severity = error`. An existing repository's own `.editorconfig` is authoritative.
 
-### Enforce by tool where a tool can
+## Enums
 
-- A style rule an analyzer can express goes in the repository's `.editorconfig` at `severity = error`. An existing repository's own `.editorconfig` is authoritative. The source gives no reason.
+An enum is a genuine closed choice, added when a real choice exists rather than for possible future variation, and in vocabulary of its own level rather than an unrelated consumer's workflow. When a component supports several modes, accept its own provider-neutral mode from the caller and validate every defined choice.
 
-### Enums
+## Null checks
 
-- An enum is a genuine closed choice. Don't add a one-member enum for possible future variation, and don't encode an unrelated consumer's workflow vocabulary in a lower-level component. When a component supports several modes, accept its own provider-neutral mode from the caller and validate every defined choice. The source gives no reason.
-
-### Null checks
-
-- Test a local variable or parameter directly with `is null` or `is not null`. Don't recapture it with `is { } value`; the second name hides a plain null check. For a nullable value type, use `.Value` inside the guarded branch. Reserve a property-pattern capture for avoiding a repeated full member expression.
+Test a local variable or parameter directly with `is null` or `is not null` (the name is already complete), and use `.Value` inside the guarded branch for a nullable value type. Reserve a property-pattern capture for avoiding a repeated full member expression.
 
 ```csharp
 // CORRECT
@@ -37,9 +33,9 @@ if (tenantId is { } value)
     Load(value);
 ```
 
-### Populated-later members
+## Populated-later members
 
-- A non-nullable `string` that something else fills in (a deserialization DTO, a persistence entity, a config-bound options class, an interceptor-stamped column) defaults to `null!`, never `string.Empty`. Use `string.Empty`, never `""`, where an empty string is the real runtime value, such as a `??` fallback or a `GetValueOrDefault`. Why: an empty-string default masks a missing value as a present-but-blank one, while `null!` says plainly that something else assigns it before use.
+A non-nullable `string` that something else fills in (a deserialization DTO, a persistence entity, a config-bound options class, an interceptor-stamped column) defaults to `null!`, which says plainly that something else assigns it before use. Use `string.Empty`, not `""`, where an empty string is the real runtime value, such as a `??` fallback or a `GetValueOrDefault`.
 
 ```csharp
 // CORRECT: the deserializer populates it
@@ -52,13 +48,13 @@ var kind = metadata.GetValueOrDefault("kind", string.Empty);
 public string DisplayName { get; init; } = string.Empty;
 ```
 
-### Braces
+## Braces
 
-- A single-statement body takes no braces, and a deliberately empty block is compact: `catch (OperationCanceledException) { }`. The source gives no reason.
+A single-statement body takes no braces, and a deliberately empty block is compact: `catch (OperationCanceledException) { }`.
 
-### Optional parameters
+## Optional parameters
 
-- Keep an optional parameter only when call sites pass it positionally and naturally. Once varying one argument forces a call site to name-skip another, prefer, in order: vary the value inline at the one call that needs it (especially in tests, where a self-contained Arrange beats threading a knob through a shared helper), or add a small focused overload. Why: once a call site must name-skip, the signature grew and nothing reads more clearly.
+Keep an optional parameter when call sites pass it positionally and naturally. Once varying one argument forces a call site to name-skip another, prefer, in order: varying the value inline at the one call that needs it (a self-contained Arrange in tests beats threading a knob through a shared helper), or a small focused overload.
 
 ```csharp
 // WRONG: the named argument exists only to skip couponCode
@@ -69,10 +65,10 @@ var id = await PlaceAsync(cartId, buyer: "Ada");
 await client.PostAsync($"/api/orders/{cartId}", new { buyer = "Ada" });
 ```
 
-### Repeated literals
+## Repeated literals
 
-- A literal that means something (an event type, a metadata key, a third-party status value, a policy name) becomes a named constant the moment a second call site types it, and every call site references the constant. Group a cohesive vocabulary in one small `static class` named as a plural noun (`PaymentMetadataKeys`, not `PaymentMetadataKey`) at the root of the project that owns it: `public` in the shared contracts project when the value crosses a project boundary, `internal` in the consuming project otherwise. Use one class per vocabulary, never a catch-all `Constants.cs`. Why: two identical literals are a spelling mistake waiting to happen that no compiler catches, and a grab-bag file answers "is there a constant for this?" only by reading all of it.
-- Don't add a constants class for a value already held as the keys of a `FrozenDictionary` or `FrozenSet` translation table (see `mapping`), or for a value whose outcomes are behaviour, which is a keyed strategy (see `keyed-strategies`). The source gives no reason.
+- A literal that means something (an event type, a metadata key, a third-party status value, a policy name) becomes a named constant the moment a second call site types it, and every call site references the constant. Group a cohesive vocabulary in one small `static class` named as a plural noun (`PaymentMetadataKeys`, not `PaymentMetadataKey`) at the root of the project that owns it: `public` in the shared contracts project when the value crosses a project boundary, `internal` in the consuming project otherwise. One class per vocabulary, so a lookup reads one small file instead of a catch-all `Constants.cs`.
+- A value already held as the keys of a `FrozenDictionary` or `FrozenSet` translation table (see `mapping`) needs no constants class, nor does a value whose outcomes are behaviour, which is a keyed strategy (see `keyed-strategies`).
 
 ```csharp
 internal static class PaymentMetadataKeys
@@ -84,4 +80,4 @@ internal static class PaymentMetadataKeys
 
 ## Check
 
-For a C# change, check that no rule here is enforceable by `.editorconfig` and left in prose, that a second use of a literal has a constant, and that optional parameters aren't skipped by name.
+Check that no rule here is enforceable by `.editorconfig` yet left in prose, a second use of a literal has a constant, and optional parameters aren't skipped by name.

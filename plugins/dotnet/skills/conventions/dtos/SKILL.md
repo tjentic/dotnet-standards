@@ -5,13 +5,7 @@ description: Use when naming a C# data shape that carries values between callers
 
 # DTO naming
 
-Owns the words for data shapes carried between callers. A shape that fits none of these takes the plain domain noun. Repository projections follow `repositories`, and HTTP and gRPC bodies follow `proto` and `aspnetcore:http-api`.
-
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:dtos`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/dtos/SKILL.md). A rule that cites a reference also rests on that decision.
-
-## Agreed
-
-- Name a data shape with the word that fits its row. Source: Microsoft's web API tutorial (`TodoItem` and `TodoItemDTO`) and dotnet/eShop (`Order`, `OrderSummary`). The source gives no reason.
+Name a data shape with the word that fits its row; a shape that fits none takes the plain domain noun. Repository projections follow `repositories`, and HTTP and gRPC bodies follow `proto` and `aspnetcore:http-api`.
 
 | Word | Use when |
 |---|---|
@@ -30,4 +24,4 @@ public sealed record Pagination<T>(IReadOnlyList<T> Items, int TotalCount, int P
 
 ## Check
 
-For a new data shape, check that its name fits one row, and that `Dto` is used only to avoid a clash with an entity or domain type of the same name.
+Check that a new data shape's name fits one row, and that `Dto` appears only to avoid a clash with an entity or domain type of the same name.

@@ -5,7 +5,7 @@ description: Use when deciding whether a .NET test belongs at the unit tier, or 
 
 # Unit tests
 
-Owns when a test belongs at the unit tier, plus the xUnit shape and how the system under test is built. It applies to projects that use xUnit for deterministic core logic. Naming and the assertion library are `testing`, and the field rules in `fields` apply here as in production code.
+Applies to projects that use xUnit for deterministic core logic. Naming and the assertion library are `testing`, and the field rules in `fields` apply as in production code.
 
 ```csharp
 public sealed class InventoryTests
@@ -35,36 +35,32 @@ public sealed class InventoryTests
 }
 ```
 
-The example shows the whole shape: `Method_Scenario_ExpectedBehaviour` naming, a constructor-built `private readonly` field, Arrange, Act and Assert separated by blank lines, xUnit's `Assert.*`, a `[Theory]` with the expected value last, and a `#region` per method under test. Its parameterless constructor assigns `inventory` unqualified, because nothing shadows the field.
+The example shows the whole shape: `Method_Scenario_ExpectedBehaviour` naming, a constructor-built `private readonly` field, Arrange, Act and Assert separated by blank lines, xUnit's `Assert.*`, a `[Theory]` with the expected value last, and a `#region` per method under test. The constructor assigns `inventory` unqualified because nothing shadows the field.
 
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:testing-unit`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/testing/unit/SKILL.md). A rule that cites a reference also rests on that decision.
+## What belongs at the unit tier
 
-## Agreed
+- A unit test is a pure in-memory test of substantial, deterministic core logic, with no database, HTTP, fixtures, `WebApplicationFactory` or `TestServer` host, and no Testcontainers container (the type names a reader searches for and a build gate can match). Good candidates are calculations, transformations, validators, decision tables, value objects and domain state transitions whose cases are clearer exercised directly. A test that needs infrastructure is an integration test (see `testing-integration`).
+- Default to an integration test for application services, handlers, controllers, repositories, dependency injection, adapters and behaviour that coordinates collaborators; those types exist to connect real boundaries.
+- Add a unit test only when the isolated logic has enough meaningful cases to justify direct coverage and an integration test would obscure it. A guard clause, a delegation path, or whether a collaborator was called is covered by the integration test at the nearest real application boundary, as is a test whose main assertion is mock interaction. If in doubt, write the integration test. Private, internal or inconvenient code isn't by itself a reason for a unit test; test through public behaviour.
 
-### What belongs at the unit tier
+## Framework and shape
 
-- A unit test is a pure in-memory test of substantial, deterministic core logic, with no database, HTTP, fixtures, `WebApplicationFactory` or `TestServer` host, and no Testcontainers container. Good candidates are calculations, transformations, validators, decision tables, value objects and domain state transitions whose cases are clearer when exercised directly. A test that needs infrastructure is an integration test (see `testing-integration`). Why: those type names are what a reader searches for and what a build gate can match on, while "a host factory" can't be enforced by anything.
-- Default to an integration test for application services, handlers, controllers, repositories, dependency injection, adapters and behaviour that coordinates collaborators. Why: those types exist to connect real boundaries, and mocking every boundary proves the test's setup rather than the application.
-- Don't add a unit test only to cover a guard clause, a delegation path, or whether a collaborator was called. A test whose main assertion is mock interaction is normally an integration test at the nearest real application boundary. Use a unit test only when the isolated logic has enough meaningful cases to justify direct coverage and an integration test would obscure it. If in doubt, write the integration test. Code that is private, internal or inconvenient to reach isn't by itself a reason for a unit test; test through public behaviour unless direct coverage clearly improves the core logic's cases. The source gives no reason.
+Use xUnit: `[Fact]` for one case and `[Theory]` with `[InlineData(...)]` for tabular cases, with the expected value as the last argument. Make the class `public sealed class XTests` in the test project's root namespace. Separate Arrange, Act and Assert with blank lines and no `// Arrange` comments.
 
-### Framework and shape
+## System-under-test construction
 
-- Use xUnit: `[Fact]` for one case and `[Theory]` with `[InlineData(...)]` for tabular cases, with the expected value as the last argument. Make the class `public sealed class XTests` in the test project's root namespace. Separate Arrange, Act and Assert with blank lines and no `// Arrange` comments. The source gives no reason.
+- Declare mocks, collaborators and the system under test as `private readonly` fields without initializers, construct each dependency explicitly in the constructor, then construct the system under test from those fields. xUnit creates a fresh instance per test, so the constructor is the per-test reset.
+- Put what a per-test `CreateSut()` or `CreateService()` method would do in the constructor.
+- Prefer real collaborators where they are cheap and deterministic: `new Inventory(new StockLevels())`, not mocked stock levels. Use a test double only at a genuine boundary (I/O, time, randomness, or an expensive or nondeterministic dependency) and only when the system under test still owns substantial isolated logic. Several mocked collaborators signal an integration-tier test.
 
-### System-under-test construction
+## Grouping a large test class
 
-- Declare mocks, collaborators and the system under test as `private readonly` fields without initializers, construct each dependency explicitly in the constructor, then construct the system under test from those fields. Why: xUnit creates a fresh test-class instance for every test, so the constructor is the per-test reset.
-- Never write a per-test `CreateSut()` or `CreateService()` method. Why: a private method rebuilt on every call is the constructor's job in disguise, and it shows mocks being re-declared as locals per test instead of living as constructor-built fields. Put its body in the constructor.
-- Prefer real collaborators over mocks where they are cheap and deterministic: `new Inventory(new StockLevels())`, not mocked stock levels. The source gives no reason for preferring real collaborators. Use a test double only at a genuine boundary (I/O, time, randomness, or an expensive or nondeterministic dependency) and only when the system under test still owns substantial isolated logic. Several mocked collaborators are a strong sign the test belongs in the integration tier.
+Where one class covers several methods, divide it into `#region`s named for the method under test (`#region Apply`), or for the behaviour when a cluster isn't one method (`#region Late capture compensation`). When a class outgrows comfortable regioning, split it by method into separate files.
 
-### Grouping a large test class
+## An architecture-guard allowlist verifies itself
 
-- Where one class covers several methods, divide it into `#region`s named for the method under test (`#region Apply`), or for the behaviour when a cluster isn't one method (`#region Late capture compensation`). Regions are for navigation and not a licence to sprawl: when a class outgrows comfortable regioning, split it by method into separate files.
-
-### An architecture-guard allowlist verifies itself
-
-- When a repository-wide guard, an architecture test that scans every source file, needs a temporary allowlist for files mid-migration, express the allowlist as a `public static TheoryData<>` that feeds a `[Theory]` asserting each allowlisted item still violates the rule. The guard `[Fact]` excludes that same `TheoryData`, so there is one source of truth. Never use a silently suppressing exclusion list. Why: a stale entry then fails the theory and forces its own removal, while a silent list rots the moment its first item is fixed.
+When a repository-wide guard (an architecture test that scans every source file) needs a temporary allowlist for files mid-migration, express it as a `public static TheoryData<>` feeding a `[Theory]` that asserts each allowlisted item still violates the rule. The guard `[Fact]` excludes that same `TheoryData`, so there is one source of truth and a stale entry fails and forces its own removal.
 
 ## Check
 
-For a new test, check that it has no infrastructure, that the system under test is built in the constructor, that no `CreateSut()` exists, and that it isn't only asserting mock calls.
+Check that a new test has no infrastructure, builds the system under test in the constructor, has no `CreateSut()`, and isn't only asserting mock calls.

@@ -5,7 +5,7 @@ description: Use when naming a repository or store, naming its query and write m
 
 # Repository naming and contracts
 
-Owns repository names, query and write verbs, storage return shapes, and the boundary with the application. These conventions apply wherever a project exposes repositories, and need no ORM, tenancy, result library or dispatch architecture. Shared identifiers follow `naming`. EF Core practice is `efcore:persistence` where that plugin applies, and a product's own repository base hierarchy belongs to that product's standards.
+Applies wherever a project exposes repositories, with no ORM, tenancy, result library or dispatch architecture required. Shared identifiers follow `naming`. EF Core practice is `efcore:persistence`, and a product's own repository base hierarchy belongs to its standards.
 
 ```csharp
 public interface IOrderRepository
@@ -15,11 +15,7 @@ public interface IOrderRepository
 }
 ```
 
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:repositories`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/repositories/SKILL.md). A rule that cites a reference also rests on that decision.
-
-## Agreed
-
-### Repository, store and projection
+## Repository, store and projection
 
 | Word | Use when |
 |---|---|
@@ -27,10 +23,9 @@ Unless a rule names its own source, its source is Tommy's decision, recorded in 
 | `OrderStore` | An adapter over storage the domain doesn't own as entities: blobs, keys, an identity or authorization store (`IUserStore`, `RoleStore`) |
 | `OrderProjection` | A query returns an intermediate shape its caller must still map or enrich; otherwise return the entity or final shape directly |
 
-- Use the word that fits its row. The source gives no reason.
-- A narrower interface can be implemented by an existing repository that owns the capability. The interface's operations decide its capability (read, write or both), including when a query enlists a writable context in an existing transaction. Transaction participation and use by an authorization operation keep that persistence role. Framework-owned repository interfaces keep their framework contracts. The source gives no reason.
+A narrower interface can be implemented by an existing repository that owns the capability. The interface's operations decide its capability (read, write or both), including when a query enlists a writable context in an existing transaction; transaction participation and use by an authorization operation keep that persistence role. Framework-owned repository interfaces keep their framework contracts.
 
-### Query and write contracts
+## Query and write contracts
 
 | Operation | Name form | Returned contract |
 |---|---|---|
@@ -41,16 +36,16 @@ Unless a rule names its own source, its source is Tommy's decision, recorded in 
 | Aggregate persisted values | `GetUnreadCountByCustomerIdAsync` | The declared count or aggregate value |
 | Stage or perform a write | The selected persistence API's `Add`, `Insert`, `Update`, `Remove` or explicit operation verb | Its staging or completion, or affected-row, contract |
 
-- Return `null` for a missing single row and an empty collection when nothing matches. Choose distinguishing names from the actual parameters and output, and where a single-row and a collection query would have identical names and parameters, show their shape or cardinality in the name. Every asynchronous operation that can reach I/O accepts a cancellation token and passes it on. The source gives no reason.
-- Name a query that loads related entities beyond the bare aggregate for the navigations it joins, such as `GetWithLinesAndCustomerByIdAsync`. Don't use a bucket word with no matching type (`GetFullByIdAsync`) or the use case the join serves (`GetForInvoicingByIdAsync`). The source gives no reason.
-- Expose a locking guarantee callers rely on in the name: `GetByIdWithRowLockAsync`, `GetByIdsWithKeyShareLockAsync`. The suffix names the lock taken with the returned rows (`WithRowLock` for the ordinary write lock, `With<Mode>Lock` for any other mode), not the caller's purpose. A composite identity can use an established domain key as a whole, as in `idempotencyKeys.GetByRequestWithRowLockAsync(tenantId, operation, requestId, ct)`. Keep every identity predicate, and spell out component names when they tell different queries apart. Why: the lock is the contract, whatever the caller does next.
+- Return `null` for a missing single row and an empty collection when nothing matches. Choose distinguishing names from the actual parameters and output; where a single-row and a collection query would share name and parameters, show shape or cardinality in the name. Every asynchronous operation that can reach I/O accepts a cancellation token and passes it on.
+- Name a query that loads related entities beyond the bare aggregate for the navigations it joins, such as `GetWithLinesAndCustomerByIdAsync`, rather than a bucket word with no matching type (`GetFullByIdAsync`) or the use case the join serves (`GetForInvoicingByIdAsync`).
+- Expose a locking guarantee callers rely on in the name: `GetByIdWithRowLockAsync`, `GetByIdsWithKeyShareLockAsync`. The suffix names the lock taken with the returned rows (`WithRowLock` for the ordinary write lock, `With<Mode>Lock` for any other), not the caller's purpose. A composite identity can use an established domain key as a whole, as in `idempotencyKeys.GetByRequestWithRowLockAsync(tenantId, operation, requestId, ct)`. Keep every identity predicate, and spell out component names when they tell different queries apart.
 
-### Persistence and application boundaries
+## Persistence and application boundaries
 
-- Repositories own storage queries, filtering, projection, persistence and the locks and enlistment that support them. Returned shape names follow `dtos`. The source gives no reason.
-- Application selection, resolution rules and the interpretation of several persisted inputs belong to an application collaborator, which consumes repository queries and exposes its own operation and outcomes. A project folder named Infrastructure can hold implementations on both sides of this boundary. The source gives no reason.
-- Single-row absence stays nullable in the repository. The consuming application boundary converts it by its own contract: ordinary presence or absence, a named rejection, or a guaranteed value. Projects that select Reunion follow `error-handling-carriers`. Extracting an operation into an application collaborator moves its return contract and caller handling along with its implementation, registration and name, and keeps its locking, cancellation and scope guarantees. The source gives no reason.
+- Repositories own storage queries, filtering, projection, persistence and the locks and enlistment that support them. Returned shape names follow `dtos`.
+- Application selection, resolution rules and the interpretation of several persisted inputs belong to an application collaborator, which consumes repository queries and exposes its own operation and outcomes. A folder named Infrastructure can hold implementations on both sides of this boundary.
+- Single-row absence stays nullable in the repository. The consuming application boundary converts it by its own contract: ordinary presence or absence, a named rejection, or a guaranteed value (projects that select Reunion follow `error-handling-carriers`). Extracting an operation into an application collaborator moves its return contract and caller handling with its implementation, registration and name, and keeps its locking, cancellation and scope guarantees.
 
 ## Check
 
-For a repository method, check that its name states the shape and any lock, that absence is `null` or empty, and that application rules sit in an application collaborator.
+Check that a repository method's name states the shape and any lock, absence is `null` or empty, and application rules sit in an application collaborator.
