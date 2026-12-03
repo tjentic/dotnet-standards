@@ -11,7 +11,7 @@ Applies to projects that select Reunion; turning an expected failure into an exc
 
 Use Reunion's `Result`, `Result<TValue>`, `Result<TValue, TError>`, `UnitResult<TError>` and `Option<T>`, with their named cases and extensions, as the only Result, Option, validation and application-error carriers an operation returns. Treat any other carrier (`CSharpFunctionalExtensions`, `FluentResults`, `OneOf`, `ErrorOr`, `LanguageExt`) or older construction style as migration debt.
 
-Reference each Reunion package a project uses directly, at one version across the service. A consumer that needs the carriers references them itself.
+Reference each Reunion package a project uses directly, at one version across the service. Never redistribute Reunion through your own shared package: a consumer that needs the carriers references them itself.
 
 ## Choose the smallest truthful carrier
 
