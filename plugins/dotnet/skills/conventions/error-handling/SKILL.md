@@ -5,18 +5,14 @@ description: Use when deciding whether a C# failure is an exception or an expect
 
 # .NET error handling
 
-Owns the split between expected failures and exceptions, what may fail fast, and what an error may say. The family beside it covers the carriers (`error-handling-carriers`), the typed error unions (`error-handling-results`) and turning a result into a response (`error-handling-terminals`); those three apply to projects that select Reunion and Dunet. Each rule here has one owner, so those three don't repeat them.
+Carriers are `error-handling-carriers`, typed error unions `error-handling-results` and turning a result into a response `error-handling-terminals`; those three apply to projects that select Reunion and Dunet.
 
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:errors-carriers`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/errors/carriers/SKILL.md), [`dotnet:errors-terminals`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/errors/terminals/SKILL.md) and [`dotnet:errors-results`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/errors/results/SKILL.md).
-
-## Agreed
-
-- An expected failure is part of normal control flow and gives the caller a legitimate branch: not found, invalid input, conflict, unauthenticated, forbidden, payment required, or another named domain outcome. Model it as a returned outcome. Infrastructure faults, violated invariants, programmer errors and cancellation stay exceptions. The source gives no reason.
-- Never normalize cancellation into an error outcome or handle it as a response. Propagate the caller's token and keep cancellation semantics. The source gives no reason.
-- Don't catch broad exceptions and translate them into a domain error. Catch only the dependency exceptions that define the selected policy, so cancellation, programmer errors and unexpected faults still propagate. The source gives no reason.
-- An outcome that carries an error carries error data, never the caught exception. The source gives no reason.
-- Never publish exception messages, provider detail, SQL, stack traces, secrets or unreviewed identifiers in an error message. The source gives no reason.
+- An expected failure gives the caller a legitimate branch: not found, invalid input, conflict, unauthenticated, forbidden, payment required, or another named domain outcome. Return it as an outcome. Infrastructure faults, violated invariants, programmer errors and cancellation stay exceptions.
+- Propagate the caller's token and let cancellation propagate as cancellation.
+- Catch only the dependency exceptions that define the selected policy, so cancellation, programmer errors and unexpected faults still propagate.
+- An outcome carries error data.
+- An error message carries no exception message, provider detail, SQL, stack trace, secret or unreviewed identifier.
 
 ## Check
 
-For each failure path, check whether the caller has a legitimate branch, that no catch converts a fault or cancellation into a domain outcome, and that no message carries exception or provider detail.
+Check that each failure path has a legitimate caller branch, no catch converts a fault or cancellation into a domain outcome, and no message carries exception or provider detail.

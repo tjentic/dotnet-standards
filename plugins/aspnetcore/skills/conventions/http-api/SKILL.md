@@ -5,24 +5,20 @@ description: "Use when writing or changing an ASP.NET Core HTTP API: DTO or Resp
 
 # HTTP API contracts
 
-Owns the shape of an HTTP contract: when a type is a DTO or a `Response`, write-input `Request` records, route vocabulary, idempotency and rate limiting. It applies to ASP.NET Core HTTP APIs. The words for data shapes (`Dto`, `Summary`, `Pagination<T>`) are `dotnet:dtos`. The words `Request` and `Response` belong here, and they describe the boundary contract, while the application keeps its domain-shaped payloads.
+Applies to ASP.NET Core HTTP APIs. The words for data shapes (`Dto`, `Summary`, `Pagination<T>`) are `dotnet:dtos`. `Request` and `Response` describe the boundary contract, while the application keeps its domain-shaped payloads.
 
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:http-api`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/http-api/SKILL.md). A rule that cites a reference also rests on that decision.
+## Services return DTOs, and only the Api layer speaks HTTP
 
-## Agreed
+- Application services return `Dto` types from the module's application layer, or from its contracts project for cross-module shapes, so they stay callable from workers, RPC servers, message handlers and other non-HTTP consumers. An HTTP-flavoured `Response` stays in the Api layer.
+- A controller returns the DTO verbatim (the default, right for most endpoints), or a `Response` from the Api layer where the wire shape genuinely differs from the DTO: versioning, role-based shaping, hypermedia, or several endpoints rendering the same DTO differently. Add a `Response` when that need arises.
+- A public, anonymous surface may keep a dedicated `XResponse` even while it is a field-for-field clone of the DTO: there the `Response` is the frozen wire contract, so the internal read DTO can grow server-only fields or change projection shape without breaking public clients. This covers those public reads only.
 
-### Services return DTOs, and only the Api layer speaks HTTP
+## Write inputs are `Request` records
 
-- Have application services return `Dto` types from the module's application layer, or from its contracts project for cross-module shapes. A service never returns an HTTP-flavoured `Response` type. Why: that keeps it callable from workers, RPC servers, message handlers and other non-HTTP consumers.
-- Have a controller return either the DTO verbatim, which is the default and right for most endpoints, or a `Response` from the Api layer where the wire shape genuinely differs from the DTO: versioning, role-based shaping, hypermedia, or several endpoints rendering the same DTO differently. Don't shadow every DTO with a `Response` in advance. The source gives no reason.
-- One bounded exception: a public, anonymous surface may keep a dedicated `XResponse` even while it is a field-for-field clone of the DTO. Why: there the `Response` is the frozen wire contract, and its value is that the internal read DTO can grow server-only fields or change projection shape without breaking public clients. That covers those public reads, not every DTO.
-
-### Write inputs are `Request` records
-
-- Make a service's write input a `Request` type in the application layer, never the read DTO. Why: the read DTO carries server-owned fields (`Id`, `UserId`) that a caller must not set.
-- Take identity from the route or the method parameter, not from the body, and declare request properties as `{ get; init; }`. The source gives no reason.
-- Where create and update accept the identical writable shape, share one `XRequest` instead of duplicating `CreateXRequest` and `UpdateXRequest`, and split them the moment the contracts diverge. The source gives no reason.
-- Put one request record in `XRequest.cs`, and several belonging to one resource in `XRequests.cs`. Never use an `XModels.cs`. Why: "model" names no shape, so the file collects every later contract until a read DTO and a write input share a file and then a type.
+- A service's write input is a `Request` type in the application layer, separate from the read DTO (which carries server-owned fields such as `Id` and `UserId` a caller must not set).
+- Take identity from the route or the method parameter, and declare request properties as `{ get; init; }`.
+- Where create and update accept the identical writable shape, share one `XRequest`, and split them the moment the contracts diverge.
+- Put one request record in `XRequest.cs`, and several belonging to one resource in `XRequests.cs`, so a read DTO and a write input never share a file as they would in an `XModels.cs`.
 
 ```csharp
 public sealed record VenueRequest
@@ -36,8 +32,8 @@ public Task<VenueDto> Update(Guid venueId, VenueRequest request, CancellationTok
     venueService.UpdateAsync(venueId, request, ct);
 ```
 
-- Leave which validator shape a request gets, and how it is invoked, to `dotnet:validation`. The source gives no reason.
-- A `Request` may carry a framework type for binding, such as an upload's `IFormFile`, but a service never receives one. The controller extracts a plain application shape (a stream plus the metadata the operation needs) before it calls the service. Why: a service signature that takes `IFormFile` or any `Microsoft.AspNetCore.*` type can only be called from inside an HTTP request.
+- Which validator shape a request gets, and how it is invoked, is `dotnet:validation`.
+- A `Request` may carry a framework type for binding, such as an upload's `IFormFile`, but a service receives only plain application shapes: the controller extracts a stream plus the metadata the operation needs before it calls the service, so no service signature takes `IFormFile` or any `Microsoft.AspNetCore.*` type.
 
 ```csharp
 public sealed record Attachment(Stream Content, string FileExtension);
@@ -48,29 +44,29 @@ public interface IOrderService
 }
 ```
 
-### Action names
+## Action names
 
-- Name a controller's only query action `Get`. Why: the route and controller already say what it returns. Once a controller has more than one query action, name each for what it returns, and none is `Get`.
+A controller's only query action is `Get`. Once a controller has more than one query action, name each for what it returns, and none is `Get`.
 
 ```text
 WarehouseController   Get                       its only query action
 OrderController       GetById, GetPending       two query actions, each named for its result
 ```
 
-### Idempotency is an API-boundary concern
+## Idempotency is an API-boundary concern
 
-- Use the vocabulary of the IETF [`Idempotency-Key` draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/). Why: the draft has expired but is the de facto industry term, and [Stripe's idempotent requests](https://docs.stripe.com/api/idempotent_requests) use the same model.
-- Have the client send an `Idempotency-Key` header that carries a UUID. The server stores the `IdempotencyKey` itself (key, `IdempotencyHash`, outcome) with no `Record`, `Receipt` or `Command` noun. The hash is a SHA-256 the server computes over the fields that define one operation, and the client never sends it. The source gives no reason.
-- Answer a missing key on an endpoint that requires one with `400`, the same key with a different hash with `422`, a retry while the original is still processing with `409`, and a completed operation with an equal hash by replaying its stored outcome. Keep the key at the API boundary: domain and application operations never take it as a concept of their own. The source gives no reason.
+- Use the vocabulary of the IETF [`Idempotency-Key` draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/), the de facto industry term (Stripe's idempotent requests use the same model).
+- The client sends an `Idempotency-Key` header carrying a UUID. The server stores the `IdempotencyKey` itself (key, `IdempotencyHash`, outcome), named with no `Record`, `Receipt` or `Command` noun. The hash is a SHA-256 the server computes over the fields that define one operation; the client sends none.
+- A missing key on an endpoint that requires one gets `400`, the same key with a different hash `422`, a retry while the original is still processing `409`, and a completed operation with an equal hash replays its stored outcome. The key stays at the API boundary: domain and application operations take no idempotency-key concept.
 
-### Translate vocabulary once, at the boundary
+## Translate vocabulary once, at the boundary
 
-- Where the product's public term differs from the domain's term, translate exactly once in the Api layer: explicit lowercase route templates and product vocabulary in HTTP models and actions, while application services, repositories, entities and database columns keep the domain term throughout. Never introduce an alias identifier for the same concept below the HTTP boundary. Why: that is two names for one thing in the layer least able to absorb it.
-- Let controller ownership follow the resource's domain module; a shared route prefix alone doesn't justify a wrapper controller named after the prefix. Where a request header or token already selects a scope, don't repeat that selector in a route or query string. A zero-or-one relationship is a singleton sub-resource (`/api/organization/venue`), not an invented multi-item collection and not a human-user resource, and a canonical entity stays addressable by its own id at `/api/venue/{venueId}`. The source gives no reason.
+- Where the product's public term differs from the domain's term, translate exactly once in the Api layer: explicit lowercase route templates and product vocabulary in HTTP models and actions, while application services, repositories, entities and database columns keep the domain term throughout, with one name per concept below the HTTP boundary.
+- Controller ownership follows the resource's domain module; a shared route prefix alone doesn't justify a wrapper controller named after the prefix. Where a request header or token already selects a scope, the route and query string omit that selector. A zero-or-one relationship is a singleton sub-resource (`/api/organization/venue`), not an invented multi-item collection or a human-user resource, and a canonical entity stays addressable by its own id at `/api/venue/{venueId}`.
 
-### Name the resource segment once
+## Name the resource segment once
 
-- When a resource's routes span more than one prefix, or a sibling controller nests under it, have the owning controller declare its segment once as `RouteSegment`, and interpolate that constant in every other route on the resource, including an absolute per-action override. Why: two literal spellings of one resource drift on the first rename, and the compiler can't catch a route that silently stopped matching its sibling.
+When a resource's routes span more than one prefix, or a sibling controller nests under it, the owning controller declares its segment once as `RouteSegment`, and every other route on the resource interpolates that constant, including an absolute per-action override, so a rename can't leave a sibling silently unmatched.
 
 ```csharp
 [ApiController]
@@ -95,10 +91,10 @@ internal sealed class WarehouseController : ControllerBase
 internal sealed class WarehouseReviewController : ControllerBase;
 ```
 
-### Rate limiting
+## Rate limiting
 
-- Give an endpoint a rate-limit policy only when it is exposed on the trust axis or the cost axis. Trust: an anonymous or pre-authentication surface (public browse, sign-in, sign-up, password reset, an inbound webhook): partition on the client IP. Cost: one authenticated call is expensive (a multi-source read, bulk export, image processing, notification fan-out) or destructive and irreversible (a bulk delete, a payment), so partition on the authenticated subject, falling back to the client IP when it is absent. Every other endpoint stays unthrottled. Authentication, admin gating and a naturally low call rate aren't reasons to throttle, so a destructive admin operation is throttled while ordinary admin CRUD isn't. Why: a trust-axis surface is reachable by callers nobody can identify.
-- Install no global limiter. Declare one named policy per surface, and opt an endpoint in explicitly with `[EnableRateLimiting(RateLimitPolicies.SignIn)]`. Make each policy a fixed window whose permit limit and window bind from configuration, answer a rejection with `429`, and set a destructive or expensive policy tight enough that legitimate use never approaches it. Why: a blanket limiter taxes every request and hides which surfaces are defended, and keying a per-user policy on IP lets one user behind a shared NAT throttle another and lets one user spread across many IPs slip the cap. Source: Microsoft [ASP.NET Core rate limiting](https://learn.microsoft.com/aspnet/core/performance/rate-limit).
+- An endpoint gets a rate-limit policy only when it is exposed on the trust axis or the cost axis. Trust: an anonymous or pre-authentication surface (public browse, sign-in, sign-up, password reset, an inbound webhook), partitioned on the client IP. Cost: one authenticated call is expensive (a multi-source read, bulk export, image processing, notification fan-out) or destructive and irreversible (a bulk delete, a payment), partitioned on the authenticated subject, falling back to the client IP when it is absent. Every other endpoint is unthrottled; authentication, admin gating and a naturally low call rate aren't reasons to throttle, so a destructive admin operation is throttled while ordinary admin CRUD isn't.
+- Declare one named policy per surface and opt an endpoint in explicitly with `[EnableRateLimiting(RateLimitPolicies.SignIn)]`, with no global limiter (it taxes every request and hides which surfaces are defended). Each policy is a fixed window whose permit limit and window bind from configuration, a rejection answers `429`, and a destructive or expensive policy is tight enough that legitimate use never approaches it. Key a per-user policy on the subject, since IP keying lets one user behind a shared NAT throttle another and lets one user spread across many IPs slip the cap.
 
 ```csharp
 services.AddRateLimiter(options =>
@@ -115,4 +111,4 @@ services.AddRateLimiter(options =>
 
 ## Check
 
-For an HTTP endpoint change, check that services return DTOs and never a `Response`, that a write input is a `Request` and not the read DTO, that no `IFormFile` reaches a service, that route segments come from one constant, and that any rate-limit policy is justified by trust or cost.
+Check that services return DTOs and never a `Response`, a write input is a `Request` and not the read DTO, no `IFormFile` reaches a service, route segments come from one constant, and any rate-limit policy is justified by trust or cost.

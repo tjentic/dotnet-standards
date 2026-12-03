@@ -5,15 +5,11 @@ description: Use when publishing integration events through an outbox or writing
 
 # Messaging
 
-Owns the integration-event publisher role and the processor that pumps a broker subscription. It applies to services that publish or consume integration events through a message broker. `domain-events` owns the boundary between domain events and integration events and the pre-commit translation, including broker events the same service's own worker consumes. The class that reacts to a message is its `<Event>Handler`.
+Applies to services that publish or consume integration events through a message broker. `domain-events` owns the boundary between domain and integration events and the pre-commit translation, including broker events the same service's own worker consumes. The class that reacts to a message is its `<Event>Handler`.
 
-Unless a rule names its own source, its source is Tommy's decision, recorded in TJ Agents [`dotnet:messaging`](https://github.com/tj-agents/dotnet/blob/8aadd894a6cfe3820a1582b3abc58cc7356ae189/.agents/dotnet/contract/messaging/SKILL.md). A rule that cites a reference also rests on that decision.
+## Publish through the one generic publisher
 
-## Agreed
-
-### Publish through the one generic publisher
-
-- Publish through `IIntegrationEventPublisher.PublishAsync<TEvent>`, which stages the event in the outbox and commits with the caller's unit of work. It is the one broker-abstraction role per solution, generic over the event type. The source gives no reason.
+Publish through `IIntegrationEventPublisher.PublishAsync<TEvent>`, which stages the event in the outbox and commits with the caller's unit of work. It is the one broker-abstraction role per solution, generic over the event type.
 
 ```csharp
 public interface IIntegrationEventPublisher
@@ -23,11 +19,11 @@ public interface IIntegrationEventPublisher
 }
 ```
 
-### The processor pumps a subscription, the handler reacts to it
+## The processor pumps a subscription, the handler reacts to it
 
-- Name the role that pumps a broker subscription `<Subscription>Processor`, such as `OrderEventsProcessor`: a `BackgroundService` in the infrastructure project that owns one subscription, dispatches each received message to its `<Event>Handler`, then settles it. Don't name it `HostedService`, `Consumer`, `Worker`, `Listener` or `Subscriber`. Why: `HostedService` names the host mechanism, not the role; `Consumer` is already the handler's role in some broker SDKs; `Worker` has no contract; `Listener` and `Subscriber` both read as the handler.
-- Give the processor explicit `private readonly` fields assigned with `this.`, never a primary-constructor capture, and use the broker SDK's own type (`ServiceBusProcessor` below) as the receive source rather than inventing a receiver role. The source gives no reason.
-- Dispatch each message to its handler in a fresh DI scope. Why: the processor is a singleton and handlers are scoped. Settle the message in the processor, once its handler has run (complete, abandon or dead-letter). The handler owns only the business reaction, never the settlement. A handler that throws leaves the message unsettled, so the broker redelivers it and dead-letters it after its maximum delivery count. Register the `ServiceBusProcessor` with `AutoCompleteMessages = false`. The source gives no reason for settling in the processor or for turning auto-complete off.
+- Name the role that pumps a broker subscription `<Subscription>Processor`, such as `OrderEventsProcessor`: a `BackgroundService` in the infrastructure project that owns one subscription, dispatches each received message to its `<Event>Handler`, then settles it. (`HostedService` names the host mechanism, `Consumer` is the handler's role in some SDKs, `Worker` has no contract, `Listener` and `Subscriber` read as the handler.)
+- Give the processor explicit `private readonly` fields assigned with `this.` (no primary-constructor capture), and use the broker SDK's own type (`ServiceBusProcessor` below) as the receive source.
+- Dispatch each message to its handler in a fresh DI scope (the processor is a singleton and handlers are scoped). The processor settles the message (complete, abandon or dead-letter) once its handler has run; the handler owns only the business reaction. A handler that throws leaves the message unsettled, so the broker redelivers it and dead-letters it after its maximum delivery count. Register the `ServiceBusProcessor` with `AutoCompleteMessages = false`.
 
 ```csharp
 internal sealed class OrderEventsProcessor : BackgroundService
@@ -81,4 +77,4 @@ internal sealed class OrderEventsProcessor : BackgroundService
 
 ## Check
 
-For a new subscription, check that one processor owns it, that each message is handled in a fresh scope and settled by the processor, and that auto-complete is off.
+Check that one processor owns each subscription, each message is handled in a fresh scope and settled by the processor, and auto-complete is off.
