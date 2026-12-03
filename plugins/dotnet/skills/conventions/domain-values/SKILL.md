@@ -5,6 +5,8 @@ description: "Use when representing a small immutable C# value or multi-value re
 
 # Value semantics and construction
 
+Owns small immutable value representation and construction: the struct-or-class choice, factories and `Try` methods.
+
 Deciding that something is a value is `domain-ddd`.
 
 - Default to a `sealed record` for a small immutable value object or multi-value result. Use a `readonly record struct` only when `default(T)` is valid, the value isn't held as optional or nullable, and allocation volume matters (per item of a materialized collection, or on a hot path). Keep construction private when ordinary creation canonicalizes the value.

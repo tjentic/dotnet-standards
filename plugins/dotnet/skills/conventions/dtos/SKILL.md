@@ -5,6 +5,8 @@ description: Use when naming a C# data shape that carries values between callers
 
 # DTO naming
 
+Owns the words for data shapes carried between callers.
+
 Name a data shape with the word that fits its row; a shape that fits none takes the plain domain noun. Repository projections follow `repositories`, and HTTP and gRPC bodies follow `proto` and `aspnetcore:http-api`.
 
 | Word | Use when |

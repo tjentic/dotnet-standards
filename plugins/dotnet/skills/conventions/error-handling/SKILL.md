@@ -5,6 +5,8 @@ description: Use when deciding whether a C# failure is an exception or an expect
 
 # .NET error handling
 
+Owns the split between expected failures and exceptions, what may fail fast, and what an error may say.
+
 Carriers are `error-handling-carriers`, typed error unions `error-handling-results` and turning a result into a response `error-handling-terminals`; those three apply to projects that select Reunion and Dunet.
 
 - An expected failure gives the caller a legitimate branch: not found, invalid input, conflict, unauthenticated, forbidden, payment required, or another named domain outcome. Return it as an outcome. Infrastructure faults, violated invariants, programmer errors and cancellation stay exceptions.

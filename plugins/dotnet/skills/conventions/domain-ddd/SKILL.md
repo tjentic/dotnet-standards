@@ -5,6 +5,8 @@ description: "Use when modelling a domain with domain-driven design: deciding en
 
 # Domain-driven design building blocks
 
+Owns the building-block vocabulary of domain-driven design: the entity and value split, the aggregate boundary, and domain services.
+
 Applies to domain models designed with these building blocks; a project selects that architecture, and installing the standards doesn't.
 
 ## Entity and value object

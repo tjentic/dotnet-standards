@@ -5,6 +5,8 @@ description: Use when naming or renaming a C# type, member, field, parameter, lo
 
 # C# naming
 
+Owns every naming rule that holds for a C# identifier whatever its concern.
+
 Covers every naming rule that holds for a C# identifier whatever its concern. A concern's own words live in its skill: `dtos` for data shapes, `repositories` for repository verbs, `domain-events` for event names, `efcore:persistence` for table and schema names.
 
 ## Variables, casing and affixes

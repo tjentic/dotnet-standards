@@ -5,6 +5,8 @@ description: "Use when deciding or enforcing access in an ASP.NET Core service: 
 
 # Authorization
 
+Owns how a service decides and enforces access.
+
 Applies to ASP.NET Core services. Rules a domain type holds, such as what a role grants, follow `dotnet:domain-ddd`.
 
 ## Authority is resolved per request

@@ -5,6 +5,8 @@ description: Use when composing an EF Core query in an injected query builder, o
 
 # EF Core query building
 
+Owns injected EF Core query composition, deferred-execution boundaries and builder dependency lifetimes.
+
 Continues the `Order` example in `specification`: the builder reads the clock once, constructs fresh criteria, applies their expression, and adds deterministic ordering with an id tie-breaker.
 
 ```csharp

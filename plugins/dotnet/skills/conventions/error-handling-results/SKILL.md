@@ -5,6 +5,8 @@ description: Use when declaring or changing an operation's typed error union, it
 
 # Typed application errors
 
+Owns the shape of a typed, operation-owned error union and its published code.
+
 Applies to projects that select Reunion errors and Dunet unions. The choice of carrier is `error-handling-carriers`.
 
 ## The union

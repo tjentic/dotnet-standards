@@ -5,6 +5,8 @@ description: Use when turning a Reunion Result or Option into an HTTP, worker or
 
 # Result terminals
 
+Owns turning a Result or Option into a response at the one boundary that ends it.
+
 Applies to ASP.NET Core, worker and RPC edges that use Reunion carriers. The carriers are `error-handling-carriers`, and the RPC reverse mapping is `proto`.
 
 ## Where to map

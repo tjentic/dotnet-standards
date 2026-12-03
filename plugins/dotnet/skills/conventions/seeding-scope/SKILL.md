@@ -5,6 +5,8 @@ description: Use when writing a development or test seeder, a seeding simulator,
 
 # Seeding scope
 
+Owns what a seeder may and may not write directly, the dev and test split, seeding simulators, and the sanctioned exceptions.
+
 Applies to .NET development and test seeders whatever the persistence library. EF Core detail is `efcore:persistence`, and how seed state is built is `seeding-state`.
 
 ## A seeder writes only what production writes directly

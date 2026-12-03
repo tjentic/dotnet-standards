@@ -5,6 +5,8 @@ description: Use when writing or reviewing C# that runs per-item work concurrent
 
 # Bounded parallelism
 
+Owns concurrency bounds, cancellation and outcome collection for independent per-item work.
+
 Covers concurrency bounds, cancellation and outcome collection for independent per-item work.
 
 ```csharp

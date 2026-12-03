@@ -5,6 +5,8 @@ description: Use when converting between C# types, writing a mapper or an extens
 
 # Mapping and extensions
 
+Owns type-conversion and receiver-owned pure-operation naming: mapper families and extensions.
+
 Shared identifiers follow `naming`, and result shapes follow `dtos`.
 
 ## Mapper families

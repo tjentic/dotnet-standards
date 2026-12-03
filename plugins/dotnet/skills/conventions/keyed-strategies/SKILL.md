@@ -5,6 +5,8 @@ description: Use when behaviour varies by a closed key such as an enum and every
 
 # Keyed strategies
 
+Owns the shape for behaviour that varies by a closed key through keyed dependency injection, when every variant implements one identical interface.
+
 Applies to projects that use Microsoft.Extensions.DependencyInjection, when every variant implements one identical interface. Variants whose parameters or return types differ are a union, owned by `keyed-unions`; forcing them into this shape yields implementations that discard parameters, marker-interface arms and invented parameter objects.
 
 ## The factory and the builder

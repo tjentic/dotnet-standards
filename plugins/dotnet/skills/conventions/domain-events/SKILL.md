@@ -5,6 +5,8 @@ description: Use when raising a domain event from an entity, writing a domain ev
 
 # Domain events
 
+Owns how a domain event is raised, dispatched at save, and translated into a published integration event.
+
 Applies to domain models that raise and dispatch in-process events. Dispatch at the EF Core save boundary is `efcore:event-dispatch`, and the integration-event publisher is `messaging`.
 
 A domain method that changes state raises a domain event on the entity, and the persistence layer dispatches it when the change is saved. The domain project takes no infrastructure dependency (no bus, notifier or call to another module), and publishing is not the caller's job.

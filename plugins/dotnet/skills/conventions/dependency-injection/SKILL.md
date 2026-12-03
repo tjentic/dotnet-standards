@@ -5,6 +5,8 @@ description: Use when registering services with Microsoft.Extensions.DependencyI
 
 # Dependency injection
 
+Owns DI registration shape: interface-typed dependencies, composition roots and dependency-holders.
+
 Applies to projects that use Microsoft.Extensions.DependencyInjection. Class names follow `naming`.
 
 ## Interfaces in the owning composition root

@@ -5,6 +5,8 @@ description: "Use when laying out a single-service .NET repository: its projects
 
 # Single-service structure
 
+Owns the single-service repository layout, the optional host projects and the project reference direction.
+
 Applies only to the single-service architecture. Host naming is `project-layout`.
 
 ## Layout

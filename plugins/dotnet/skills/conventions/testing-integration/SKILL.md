@@ -5,6 +5,8 @@ description: Use when writing or changing an ASP.NET Core integration test, its 
 
 # Integration tests
 
+Owns the ASP.NET Core integration-test fixture, its shared setup and the shape of a test class.
+
 Applies to ASP.NET Core integration suites with a real database reset between tests, using xUnit, Testcontainers and Respawn. Naming and the assertion library are `testing`. Seeding is `seeding-scope` and `seeding-state`.
 
 ```csharp

@@ -5,6 +5,8 @@ description: Use when building seed state, writing a factory `Seed` method, shar
 
 # Seeding state
 
+Owns how seed state is built: constructor-built state, factory `Seed` statics, one canonical model, and idempotency.
+
 What a seeder may persist is `seeding-scope`.
 
 ```text

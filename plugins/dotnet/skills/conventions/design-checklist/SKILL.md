@@ -5,6 +5,8 @@ description: Use when writing or reviewing the design of a .NET change, to check
 
 # .NET design checklist
 
+Owns what a design for .NET code must decide.
+
 `design:levels` says which work needs a design, and `design:approach` says what every design contains and how much of this list a design at each level answers. Answer each decision below in the design, not the requirements, or say why it doesn't apply. Each item lists decisions that the convention linked beside it makes and adds no rule of its own. Several conventions apply only when the project selects their library or architecture, and the item says so.
 
 ## Structure

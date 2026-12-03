@@ -5,6 +5,8 @@ description: Use when behaviour varies by a closed key and the variants have dif
 
 # Keyed unions
 
+Owns the shape for behaviour that varies by a closed key when the variants don't share one signature.
+
 Applies to projects that use Dunet. `keyed-strategies` owns the other half; the two patterns share a registration mechanism, and applying strategy rules to a union problem is the failure this convention prevents.
 
 | | Keyed strategy | Keyed union |

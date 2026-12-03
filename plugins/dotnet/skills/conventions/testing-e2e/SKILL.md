@@ -5,6 +5,8 @@ description: Use when writing or changing a browser end-to-end scenario with Req
 
 # End-to-end scenarios
 
+Owns browser end-to-end scenario authoring: fast-forward setup, headless runs and readiness gates.
+
 Applies to browser suites that use Gherkin with Reqnroll and Playwright. Naming and the assertion library are `testing`. These rules hold for every UI suite in a solution; a suite adds only its own fast-forward mechanics and the shape of its seed state.
 
 ```gherkin

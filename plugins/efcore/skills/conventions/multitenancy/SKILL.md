@@ -5,6 +5,8 @@ description: "Use when adding or changing EF Core tenant visibility: global quer
 
 # EF Core multitenancy
 
+Owns multi-tenant EF Core visibility: composed stances, stance separation and filter declarations.
+
 A product's concrete stance classes, their registration and its repository qualifier vocabulary belong to that product's standards.
 
 ## Visibility is composed

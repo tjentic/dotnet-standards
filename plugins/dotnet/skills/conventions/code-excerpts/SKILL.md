@@ -5,6 +5,8 @@ description: Use when quoting C# source in a review, explanation or other writte
 
 # C# code excerpts
 
+Owns how C# is quoted in an explanation.
+
 Quote each file in its own top-level `csharp` block (outside any list item), under a `path:line` line. Copy the code verbatim and replace usings, namespace wrappers, DI registration and any other line the point doesn't need with `...`.
 
 `Infrastructure/Repositories/OrderRepository.cs:42`

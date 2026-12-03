@@ -5,6 +5,8 @@ description: Use when adding or reviewing a comment or XML documentation on a C#
 
 # Comments and XML documentation
 
+Owns the C# mechanics of a comment or XML doc once it has earned its place.
+
 - A why-comment is one `//` line where it can be. The rare comment that needs several lines is one `/* */` block, in place of stacked `//` lines. Put it on its own line above the statement, or inline after it with one space, unpadded to align in a column.
 - Add a `<summary>` only for a member a reader would otherwise misuse: real ambiguity, a non-obvious constraint, an ordering or safety subtlety, an API contract.
 - Document the interface, not its implementation. The implementing class stays bare unless it has a quirk the interface can't speak to, such as a specific algorithm or a workaround.

@@ -5,6 +5,8 @@ description: Use when dispatching domain events from EF Core, including an inter
 
 # EF Core event dispatch
 
+Owns the EF Core persistence adapter that dispatches domain events at the save and transaction boundaries.
+
 `dotnet:domain-events` owns raising events, handler contracts and the translation to integration events. Transaction ownership is `persistence`.
 
 - The transaction owner begins with the changes already staged, saves, then commits. `SavedChangesAsync` runs during the save while the transaction is uncommitted; `CommitAsync` is the commit boundary. Stage outbox rows from pre-commit handlers in that same transaction, and publish directly to the bus after neither call.
