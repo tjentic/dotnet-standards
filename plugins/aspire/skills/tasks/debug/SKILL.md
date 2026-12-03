@@ -41,3 +41,7 @@ Diagnose the web request handler only once its endpoint has started.
 
 7. Report the selected AppHost, the affected resources, and the relevant log or trace evidence, with the actual request status and useful response evidence. For asynchronous synchronization, match the producer, the consumer and the resulting persisted state, applying the application's data-ownership and seeding rules. Healthy resources prove readiness, not that a business request succeeded.
 8. Use supported database or configuration inspection when the question needs a database identity or persisted state. Keep secret values out of reports, and name each unverified link in the chain. For a test suite, follow the repository's test lifecycle and start no extra diagnostic stack.
+
+## Check
+
+Check that the report names the selected AppHost, the affected resources and their log or trace evidence, that the requested behaviour was shown with its actual request status, and that each unverified link is named.

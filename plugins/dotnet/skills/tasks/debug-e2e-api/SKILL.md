@@ -20,3 +20,7 @@ Where the failure may predate your change, establish that before fixing it.
 ```text
 Polling timeout -> map the missing state -> inspect its resource logs and dependencies -> re-run the scenario.
 ```
+
+## Check
+
+Check that the cause was fixed rather than a wait widened or a scenario suppressed, and that the scenario and then its owning service scope pass.
