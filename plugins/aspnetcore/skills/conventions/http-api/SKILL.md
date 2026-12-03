@@ -20,7 +20,7 @@ Applies to ASP.NET Core HTTP APIs. Data-shape words (`Dto`, `Summary`, `Paginati
 - A service's write input is a `Request` in the application layer, separate from the read DTO, which carries server-owned fields such as `Id` and `UserId`.
 - Take identity from the route or method parameter, and declare request properties `{ get; init; }`.
 - Share one `XRequest` while create and update accept the identical writable shape; split them when they diverge.
-- Put one request record in `XRequest.cs` and several for one resource in `XRequests.cs`, keeping read DTOs and write inputs in separate files. Never name a file `XModels.cs`.
+- Name a request file only `XRequest.cs` for one record or `XRequests.cs` for several of one resource, keeping read DTOs and write inputs in separate files.
 - Validator shape and invocation are `dotnet:validation`.
 
 ```csharp

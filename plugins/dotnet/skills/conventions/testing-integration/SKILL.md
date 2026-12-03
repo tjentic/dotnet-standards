@@ -81,7 +81,7 @@ Create the class in the module's integration-test project with the shared `[Coll
 ## Test classes
 
 - Group a project by the public resource its API exposes. Every operation on one resource lives in one `<Resource><Qualifier>ApiTests` class: resource or controller first, then any qualifier, then `ApiTests`, never `Endpoints` or `Controller` (`ShipmentCourierApiTests`, not `CourierShipmentApiTests`).
-- Use a `#region` per operation, or per behaviour cluster that isn't one operation (`#region Cancel from payment failure`), never a `// ---- X ----` divider.
+- Use a `#region` per operation, or per behaviour cluster that isn't one operation (`#region Cancel from payment failure`), in place of `// ---- X ----` dividers.
 - Put a single-test operation in its resource's class under its own region. Add a class only for a distinct resource, public boundary or fixture, or one coherent process read end to end; keep variants (deal type, status, request shape) in the resource's class.
 
 ## Endpoint tests
