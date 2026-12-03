@@ -36,7 +36,7 @@ Owns what a design for .NET code must decide.
 
 - **Outcomes.** For each fallible operation, which failures are expected outcomes the caller branches on and which are exceptions. Where the project selects Reunion, the return type from the carrier table and the error union's cases. See [error handling](../error-handling/SKILL.md); [carriers](../error-handling-carriers/SKILL.md); [error unions](../error-handling-results/SKILL.md).
 - **Terminals.** Where the project selects Reunion, the terminal method each HTTP, worker or RPC boundary uses to end a Result, which dependency faults map to the explicit unavailable and timeout exceptions, and that cancellation propagates. See [terminals](../error-handling-terminals/SKILL.md).
-- **Validation.** For each input, shape validation or domain eligibility, and whether it is injected or a domain validator. See [validation](../validation/SKILL.md).
+- **Validation.** For each input, shape validation or domain eligibility. See [validation](../validation/SKILL.md).
 - **Logging and concurrency.** The `[LoggerMessage]` entries added, and any per-item concurrent work with its bound and reason. See [logging](../logging/SKILL.md); [parallelism](../parallelism/SKILL.md).
 
 ## Dependencies
