@@ -7,7 +7,7 @@ description: Use when writing or changing an ASP.NET Core integration test, its 
 
 Owns the ASP.NET Core integration-test fixture, its shared setup and the shape of a test class.
 
-Applies to ASP.NET Core integration suites with a real database reset between tests, using xUnit, Testcontainers and Respawn. Naming and the assertion library are `testing`. Seeding is `seeding-scope` and `seeding-state`.
+Applies to suites using xUnit, Testcontainers and Respawn against a real database reset between tests. Naming and assertions are `testing`; seeding is `seeding-scope` and `seeding-state`.
 
 ```csharp
 [Collection(IntegrationCollection.Name)]
@@ -24,7 +24,6 @@ public sealed class CalculatorApiTests
 
     [Theory]
     [InlineData(2, 3, 5)]
-    [InlineData(-1, 1, 0)]
     public async Task Add_TwoOperands_ReturnsTheirSum(int left, int right, int expected)
     {
         var client = fixture.CreateClient(fixture.SeedState.StandardUser);
@@ -37,75 +36,68 @@ public sealed class CalculatorApiTests
     }
 
     #endregion
-
-    #region Clear
-
-    [Fact]
-    public async Task Clear_AfterAnOperation_ResetsTheRunningTotal()
-    {
-        var client = fixture.CreateClient(fixture.SeedState.StandardUser);
-        await client.PostAsJsonAsync("/api/calculator/add", new { left = 4, right = 6 });
-
-        var response = await client.PostAsync("/api/calculator/clear", null);
-
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var total = await fixture.Scoped<ICalculatorReadDbContext>()
-            .RunAsync(db => db.RunningTotals.SingleAsync(item => item.UserId == fixture.SeedState.StandardUser.Id));
-        total.Value.ShouldBe(0m);
-    }
-
-    #endregion
 }
 ```
 
-The example shows the shape: a `<Resource>ApiTests` class name, a constructor-built `private readonly` fixture field assigned with `this.` (a primary-constructor capture is not used), unqualified members inside a test method, `Method_Scenario_ExpectedBehaviour` naming, Arrange, Act and Assert separated by blank lines, Shouldly throughout, a `[Theory]` with the expected value last, and a `#region` per operation.
+Use that shape: a `<Resource>ApiTests` class; a `private readonly` fixture field assigned with `this.` in a constructor, not a primary-constructor capture; unqualified members inside test methods; `Method_Scenario_ExpectedBehaviour` names; blank lines between Arrange, Act and Assert; Shouldly; a `[Theory]` with the expected value last; a `#region` per operation.
 
-## What an integration test is
+## Scope
 
-Boot the service's real `Program` through `WebApplicationFactory<Program>` (`Microsoft.AspNetCore.Mvc.Testing`) and exercise it over HTTP against a real database. A project that references `WebApplicationFactory<Program>` is an integration test project, whatever its name says, which is the mechanical line between tiers. Pure in-memory tests are `testing-unit` and browser scenarios are `testing-e2e`.
+Boot the real `Program` through `WebApplicationFactory<Program>` (`Microsoft.AspNetCore.Mvc.Testing`) and exercise it over HTTP against a real database. A project referencing `WebApplicationFactory<Program>` is an integration test project, whatever its name. In-memory tests are `testing-unit`; browser scenarios are `testing-e2e`.
 
 ## Structure
 
-- Each service owns an `<Service>.IntegrationTests.Fixtures` project holding its `ApiFixture`, which derives from `WebApplicationFactory<Program>`. The fixtures share a name but live in their own namespaces, so a test project imports only its own. The service-agnostic pieces live in a shared testing library every fixture references: the SQL container and database-reset fixture, the test auth handler, the shared mocks and the setup extensions.
-- Start a fresh SQL container per test run with Testcontainers, and clear data between tests with Respawn without re-running migrations. Authenticate through a test scheme registered as the default, driven by request headers that carry the subject and an optional email, with no token and no role claim unless the test says so. Simulate webhooks by dispatching provider events directly to the registered handlers in a new scope, bypassing HTTP.
+- Each service owns an `<Service>.IntegrationTests.Fixtures` project with its `ApiFixture : WebApplicationFactory<Program>`, in its own namespace so a test project imports only its own. Service-agnostic pieces live in a shared testing library every fixture references: the SQL container and reset fixture, the test auth handler, shared mocks and setup extensions.
+- Start a fresh SQL container per run with Testcontainers; clear data between tests with Respawn, without re-running migrations.
+- Authenticate through a test scheme registered as the default, driven by headers carrying the subject and an optional email, with no token and no role claim unless the test sets one.
+- Simulate webhooks by dispatching provider events to the registered handlers in a new scope, bypassing HTTP.
 
-## Respawn owns cleanup
+## Cleanup
 
-Reset the database between tests through Respawn, keeping the connection and the `Respawner` together behind one reset abstraction (a blanket `DELETE`, `TRUNCATE` or `DBCC CHECKIDENT` batch duplicates Respawn's dependency ordering and identity reseeding and misses tables as the schema grows). When a specialized fixture creates several database catalogues, give each catalogue one such encapsulated reset object and reset each of them.
+Reset the database through Respawn, keeping the connection and `Respawner` together behind one reset abstraction, never a hand-written `DELETE`, `TRUNCATE` or `DBCC CHECKIDENT` batch. A fixture with several catalogues gives each its own reset object and resets all of them.
 
-## Share setup in one library
+## Shared setup
 
-Anything common to two or more suites goes in the shared testing library, composed through extension methods and constants; lift a setup step the moment it is about to be copied into a second fixture. Typical members: environment names and checks as extension members on `Environments` and `IHostEnvironment` (not a raw environment string), an `AddTestAuthentication()` that makes the test handler the default scheme, a logging extension that routes host logs to the current test's output, an extension that removes the real bus transport and swaps in a no-op (omitted in a service with no bus), and a shared database initializer that migrates messaging tables and then migrates and runs every registered test seeder. Only service-specific wiring (an identity provider's UI stack, an in-process dependency, provider fakes, per-service mocks and seeders) stays in the service's own fixture.
+Put anything common to two or more suites in the shared testing library as extension methods and constants, lifting a step as soon as a second fixture needs it. Typical members:
+
+- environment names and checks as extension members on `Environments` and `IHostEnvironment`, not raw strings;
+- `AddTestAuthentication()`, making the test handler the default scheme;
+- a logging extension routing host logs to the current test's output;
+- an extension replacing the bus transport with a no-op, omitted when the service has no bus;
+- a database initializer that migrates messaging tables, then migrates and runs every registered test seeder.
+
+Keep only service-specific wiring in the service's fixture: an identity provider's UI stack, in-process dependencies, provider fakes, per-service mocks and seeders.
 
 ## Adding a test
 
-Create the class in the relevant module's integration-test project, annotate it with the shared `[Collection]`, inject the fixture through the constructor, and get an authenticated client from the fixture. Reset the database in `InitializeAsync()` (xUnit runs the constructor before the async lifetime hook, so a constructor reset runs at the wrong time and leaves prior data). Derive expectations from the canonical seed catalogue the fixture exposes.
+Create the class in the module's integration-test project with the shared `[Collection]`, inject the fixture through the constructor, and get an authenticated client from it. Reset the database in `InitializeAsync()`, not the constructor. Derive expectations from the fixture's canonical seed catalogue.
 
-## Scoped services and event handlers
+## Scoped services
 
-- An integration test is a scope root. Resolve an `IScoped<T>` abstraction from the fixture's services and use its `RunAsync` whenever the test needs one scoped `DbContext`, repository, service or handler collection. Reserve a manual `CreateScope()` or `CreateAsyncScope()` for a test that must coordinate several distinct services in one scoped lifetime with no narrower scope-root aggregate. Dispatch integration events through `IScoped<IEnumerable<IIntegrationEventHandler<TEvent>>>` and invoke every registered handler inside that one scope, matching the in-process message pipeline.
-- Code already running inside a request or a fixture-provided scope resolves the dependency from the ambient scope, so its `DbContext` and transaction stay shared.
+- A test is a scope root: resolve `IScoped<T>` from the fixture and use `RunAsync` for one scoped `DbContext`, repository, service or handler collection. Use `CreateScope()` or `CreateAsyncScope()` only to coordinate several services in one scope when no narrower scope-root aggregate exists.
+- Dispatch integration events through `IScoped<IEnumerable<IIntegrationEventHandler<TEvent>>>`, invoking every handler in that one scope.
+- Code already inside a request or fixture-provided scope resolves from that ambient scope, sharing its `DbContext` and transaction.
 
-## Group tests by the public resource
+## Test classes
 
-- Organize a service or module integration project by the public resource its API exposes. Every operation on one resource lives in one `<Resource><Qualifier>ApiTests` class: resource or controller first, then any qualifier, then the fixed `ApiTests` suffix. A courier slice of a Shipment controller is `ShipmentCourierApiTests`, not `CourierShipmentApiTests`. The suffix is `Api` (not `Endpoints` or `Controller`) because these tests drive the real HTTP surface through the Api assembly.
-- Group a resource's substantial set of operations with a `#region` per operation, or per behaviour cluster where that isn't one operation (`#region Cancel from payment failure`).
-- A new class needs its own reason. One operation with a single test goes in its resource's class under its own region, and that class absorbs the next operation without a rename. Split only for a distinct resource, public boundary or fixture, or one coherent process worth reading end to end; a class per variant (deal type, status, request shape) scatters one resource's contract and hides which operations are covered.
+- Group a project by the public resource its API exposes. Every operation on one resource lives in one `<Resource><Qualifier>ApiTests` class: resource or controller first, then any qualifier, then `ApiTests`, never `Endpoints` or `Controller` (`ShipmentCourierApiTests`, not `CourierShipmentApiTests`).
+- Use a `#region` per operation, or per behaviour cluster that isn't one operation (`#region Cancel from payment failure`).
+- Put a single-test operation in its resource's class under its own region. Add a class only for a distinct resource, public boundary or fixture, or one coherent process read end to end; keep variants (deal type, status, request shape) in the resource's class.
 
-## Each endpoint test proves its own contract
+## Endpoint tests
 
-- Every test owns a real scenario for one operation: arrange the state or dependency response that matters, call the endpoint, and assert the observable result (the returned contract, the persisted effect, the published event). A successful status is one assertion inside that. Share setup and assertion helpers wherever that removes repetition without hiding the scenario.
-- A parameterized "these routes all return OK" test proves routing and authorization wiring only; keep such a sweep, if at all, as one explicitly named smoke test beside the real per-operation tests.
+- Each test owns a real scenario for one operation: arrange the state or dependency response that matters, call the endpoint, assert the observable result (returned contract, persisted effect, published event). A success status is one assertion among them. Share setup and assertion helpers where they remove repetition without hiding the scenario.
+- Keep any "these routes all return OK" sweep as one explicitly named smoke test beside the per-operation tests.
 
-## A module test stays at its owning boundary
+## Module boundary
 
-- A module integration test drives that module's own public API and asserts what the module owns: its returned contract, its own persistence and the events it publishes. Reading a seeded identity off the shared seed state to address its own API is fine; querying another module's `DbContext`, or invoking another module's domain behaviour to arrange or assert, crosses the boundary.
-- A journey that crosses modules belongs in the process integration tier: its own suite, driving the real host, observing each module through HTTP or a deliberate Contracts surface, and referencing no module's Domain or Infrastructure assembly.
+- A module test drives its module's public API and asserts what the module owns: its contract, its persistence and its published events. It may read a seeded identity from the shared seed state; it arranges and asserts without another module's `DbContext` or domain behaviour.
+- A cross-module journey goes in the process integration tier: its own suite, driving the real host, observing each module through HTTP or a deliberate Contracts surface, referencing no module's Domain or Infrastructure assembly.
 
-## A fixture helper stays fixture infrastructure
+## Fixture helpers
 
-A helper that forces a deterministic failure, takes or holds a lock, or changes state that exists only for a test belongs to the fixture project, not as a member on a production `DbContext`, repository or service.
+Put helpers that force a deterministic failure, take or hold a lock, or change test-only state in the fixture project, not on a production `DbContext`, repository or service.
 
 ## Check
 
-Check that a new integration test boots the real `Program`, resets the database in `InitializeAsync()`, uses `IScoped<T>` for scoped services, asserts a real contract, and lives in its resource's class.
+Check that each test boots the real `Program`, resets in `InitializeAsync()`, uses `IScoped<T>`, asserts a real contract and lives in its resource's class.

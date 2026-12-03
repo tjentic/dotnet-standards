@@ -7,7 +7,7 @@ description: Use when naming a C# data shape that carries values between callers
 
 Owns the words for data shapes carried between callers.
 
-Name a data shape with the word that fits its row; a shape that fits none takes the plain domain noun. Repository projections follow `repositories`, and HTTP and gRPC bodies follow `proto` and `aspnetcore:http-api`.
+Name a data shape with the word of its row, or the plain domain noun if none fits. Repository projections follow `repositories`; HTTP and gRPC bodies follow `aspnetcore:http-api` and `proto`.
 
 | Word | Use when |
 |---|---|
@@ -17,13 +17,9 @@ Name a data shape with the word that fits its row; a shape that fits none takes 
 | `Pagination<T>` (or `IPagination<T>`) | One page of a list |
 
 ```csharp
-public sealed record VenueSummary(Guid Id, string Name);
-
-public sealed record VenueDto(Guid Id, string Name, string City);
-
 public sealed record Pagination<T>(IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize);
 ```
 
 ## Check
 
-Check that a new data shape's name fits one row, and that `Dto` appears only to avoid a clash with an entity or domain type of the same name.
+Check that each new data shape's name fits one row, with `Dto` only to avoid a same-named entity or domain type.

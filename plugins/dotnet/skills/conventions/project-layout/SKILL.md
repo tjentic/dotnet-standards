@@ -9,14 +9,7 @@ Owns which layout convention applies to a repository, and the project names ever
 
 Apply the layout of the selected architecture: `project-layout-single-service` for a single-service repository, `project-layout-modules` for a modular service or a layered shared library.
 
-Call a module's endpoint layer `Api` and the process host that serves the whole web API `Web`.
-
-```text
-<Name>.Web/              the process host: serves the whole web API
-  <Name>.Web.csproj
-<Module>.Api/            a module's endpoint layer (project-layout-modules)
-  <Module>.Api.csproj
-```
+Call a module's endpoint layer `<Module>.Api` and the process host that serves the whole web API `<Name>.Web`.
 
 ## Check
 

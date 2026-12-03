@@ -11,8 +11,7 @@ Shared identifiers follow `naming`, and result shapes follow `dtos`.
 
 ## Mapper families
 
-- Place type-to-type conversions in a static `XMappers` class of extension methods named for the target. `X` is the mapped subject and covers its related shapes and both directions, so `PaymentMappers` owns the payment mapping family. Each family has one source owner, and consumers call its conversions directly. `X` is a subject, not a payload word: the family that produces `ShipmentDto` is `ShipmentMappers`, and an injected mapper for it is a `ShipmentMapper`.
-- A type-to-type conversion is a mapping-family member; the target contract carries no `Create` for it.
+- Put type-to-type conversions in a static `XMappers` class of extension methods named for the target, with no `Create` on the target contract. `X` is the mapped subject, not a payload word, covering its related shapes and both directions: the family producing `ShipmentDto` is `ShipmentMappers`, and an injected mapper for it is a `ShipmentMapper`. Each family has one source owner, and consumers call its conversions directly.
 
 ```csharp
 internal static class ShipmentMappers
@@ -24,25 +23,25 @@ internal static class ShipmentMappers
 }
 ```
 
-- Keep asynchronous data loading and use-case orchestration with their own collaborators, and pass the loaded inputs to the pure conversion.
+- Keep asynchronous loading and use-case orchestration with their own collaborators, passing loaded inputs to the pure conversion.
 
 ## `extension()` blocks
 
-- Write every ordinary extension member in an `extension(Receiver)` block (C# 14; it also covers properties, indexers and static members), grouped by receiver. Keep receiver-owned members in one `XExtensions` static class; an `XMappers` family may hold one block per related receiver. Add no new legacy `public static … (this X x)` method. Use the extension syntax the project's language version supports.
-- When you edit an extension container, migrate every ordinary member in it so no class mixes `extension()` blocks with legacy `this` parameters. Leave an untouched container legacy until its own sweep and record it as tech debt.
-- The exception is a declaration contract that requires the receiver in the signature, such as a source-generated `[LoggerMessage]` method (see `logging`).
+- Write every ordinary extension member, including properties, indexers and static members, in a C# 14 `extension(Receiver)` block, grouped by receiver, in the syntax the project's language version supports. Keep receiver-owned members in one `XExtensions` static class; an `XMappers` family may hold one block per related receiver. Write new extensions only as blocks, not legacy `this` parameters.
+- When you edit an extension container, migrate all its ordinary members to blocks. Leave an untouched container legacy until its own sweep and record it as tech debt.
+- Keep the receiver in the signature where a declaration contract requires it, such as a source-generated `[LoggerMessage]` method (`logging`).
 
 ## Pure conversions and queries
 
-A pure conversion or derived query with one clear receiver lives with its related operations in `XExtensions`, or in its mapping family when it is a conversion: `value.ToDto()`, `reading.ToNormalized()`, `state.IsTerminal()`. Use the shortest unambiguous domain name at the call site. Intrinsic domain behaviour and value construction belong with the domain type (see `domain-ddd` and `domain-values`).
+Put a pure conversion or derived query with one clear receiver with its related operations in `XExtensions`, or its mapping family for a conversion: `value.ToDto()`, `reading.ToNormalized()`, `state.IsTerminal()`. Use the shortest unambiguous domain name at the call site. Intrinsic domain behaviour and value construction belong with the domain type (`domain-ddd`, `domain-values`).
 
 ## Conversion mechanics
 
 - An exhaustive `switch` for a small closed enum conversion.
-- A `FrozenDictionary` or `FrozenSet` for a deterministic table whose entries read best as data, such as provider-status normalization or legal transition edges.
+- A `FrozenDictionary` or `FrozenSet` for a deterministic table that reads best as data, such as provider-status normalization or legal transition edges.
 - Conditional logic where the outcome depends on contextual validation or calculation.
 - Behaviour selected by a closed key follows `keyed-strategies`.
 
 ## Check
 
-Check that a new conversion sits in its subject's `XMappers` or `XExtensions`, uses `extension()` blocks, and that no class mixes block and legacy forms.
+Check that each new conversion sits in its subject's `XMappers` or `XExtensions` in `extension()` blocks, and no class mixes block and legacy forms.

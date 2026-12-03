@@ -7,7 +7,7 @@ description: Use when deciding who stages changes, who commits, or what envelope
 
 Owns who stages, who commits, and the envelope a commit runs in.
 
-With EF Core the `DbContext` is the unit of work, and several flushes or contexts follow `efcore:persistence`.
+With EF Core the `DbContext` is the unit of work; several flushes or contexts follow `efcore:persistence`.
 
 ```csharp
 public interface IUnitOfWork
@@ -20,7 +20,7 @@ public interface IUnitOfWork
 
 - Repositories and the outbox publisher stage changes in the unit of work, and the use case commits once with `SaveChangesAsync`, so the state change and its outbox rows commit or roll back together.
 - `ExecuteAsync` runs caller-supplied work inside the envelope the unit of work owns (transaction bracket, retry, scope) and holds no business logic.
-- A unit of work covers one service's database. Other services learn of the change through the outbox.
+- Cover one service's database per unit of work; other services learn of the change through the outbox.
 
 ## Check
 

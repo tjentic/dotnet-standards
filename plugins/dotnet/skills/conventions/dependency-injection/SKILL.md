@@ -9,41 +9,34 @@ Owns DI registration shape: interface-typed dependencies, composition roots and 
 
 Applies to projects that use Microsoft.Extensions.DependencyInjection. Class names follow `naming`.
 
-## Interfaces in the owning composition root
+## Registration
 
-- Inject collaborators as interfaces and register each interface with its implementation. Use a concrete type only where an interface adds no value or makes an established pattern worse.
-- Register your own services in the owning module's or library's composition-root extension, with constructor injection. An ordinary graph needs no `IServiceProvider` or factory lambda.
-- For a third-party SDK, use the vendor's own DI extension or root client where one exists; otherwise register only the service types actually consumed. Keep the SDK behind an infrastructure adapter, and rebuild no vendor graph from `IServiceProvider` lambdas.
-- Resolve by key at runtime in one place only (see `keyed-strategies`). Application handlers, steps, services and named facades inject no service provider and call no `GetRequiredKeyedService`.
+- Inject collaborators as interfaces, each registered with its implementation, unless an interface adds no value or makes an established pattern worse.
+- Register your own services with constructor injection in the owning module's or library's composition-root extension, without `IServiceProvider` or factory lambdas for an ordinary graph.
+- Register a third-party SDK through the vendor's own DI extension or root client where one exists, otherwise only the service types consumed, without rebuilding its graph in `IServiceProvider` lambdas, and keep it behind an infrastructure adapter.
+- Resolve by key at runtime in one place only (see `keyed-strategies`); handlers, steps, services and named facades inject the selected component, never a service provider.
 
 ## Dependency-holders
 
-A type whose whole job is to surface its injected dependencies as public members of an interface it implements assigns its constructor parameters straight to public get-only auto-properties. Keep the parameters concrete so DI resolves the registered concrete step, and type the properties as the interface consumers see.
+A type whose job is to expose its injected dependencies as members of an interface it implements assigns concrete constructor parameters, so DI resolves the registered concrete steps, to public get-only properties typed as the interface consumers see. Use this only for a real public part of the contract passed straight through; a dependency the type consumes stays a `private readonly` field (see `fields`).
 
 ```csharp
 internal sealed class StandardFulfilmentFlow : IFulfilmentFlow
 {
-    public StandardFulfilmentFlow(
-        ReserveStockStep reserveStockStep,
-        ChargeCardStep chargeCardStep,
-        DispatchStep dispatchStep)
+    public StandardFulfilmentFlow(ReserveStockStep reserveStockStep, ChargeCardStep chargeCardStep)
     {
         Reserve = reserveStockStep;
         Charge = chargeCardStep;
-        Dispatch = dispatchStep;
     }
 
     public IReserveStep Reserve { get; }
     public IChargeStep Charge { get; }
-    public IDispatchStep Dispatch { get; }
 }
 ```
 
-This applies only where the member is a real public part of the type's contract and passes the dependency straight through; a dependency the type consumes internally stays a `private readonly` field (see `fields`). The assignment stays unqualified because the property name differs from the parameter.
-
 ## Lifetimes
 
-A component that resolves other components lives no longer than they do: a singleton holds only singleton dependencies, and a facade that captures a scoped resolver is itself scoped. Where a stateful singleton legitimately captures a typed HTTP client, document the pinned message handler as a deliberate trade-off, never the default for a hot or DNS-volatile client.
+Give a component a lifetime no longer than those it resolves: a singleton holds only singletons, and a facade capturing a scoped resolver is scoped. Where a stateful singleton legitimately captures a typed HTTP client, document the pinned message handler as a deliberate trade-off; keep hot or DNS-volatile clients scoped or transient.
 
 ## Check
 

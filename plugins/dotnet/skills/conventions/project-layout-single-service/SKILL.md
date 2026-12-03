@@ -11,7 +11,7 @@ Applies only to the single-service architecture. Host naming is `project-layout`
 
 ## Layout
 
-Conditional entries appear only when the option is selected.
+Conditional entries appear only when their option is selected.
 
 ```text
 <Name>/
@@ -57,12 +57,14 @@ Conditional entries appear only when the option is selected.
       ApiFixture.cs
 ```
 
-Production projects go in `src` and test projects in `tests`. Root files pin tooling (`global.json`), centralize package versions (`Directory.Packages.props`), configure formatting (`.editorconfig`) and provide CI. The paired instruction files describe the selected architecture.
+Put production projects in `src` and test projects in `tests`. The paired instruction files describe the selected architecture.
 
 ## Projects and references
 
-- `Domain` holds entities, value objects and domain events, and references nothing. `Application` holds services, repository interfaces, DTOs and requests, and mappers, and references `Domain`; its services follow the application-service role in `project-layout-modules`. `Infrastructure` references `Application` and `Domain` and supplies the selected persistence.
-- Selected `Web`, `Functions` and `Worker` projects are process entry points and composition roots, each referencing `Application` and `Infrastructure` when selected. Durable Functions is an extension in `Functions`, not a separate process or project. Integration fixture infrastructure lives in its own project.
+- `Domain` holds entities, value objects and domain events, and references nothing.
+- `Application` holds services, repository interfaces, DTOs, requests and mappers, and references `Domain`; its services follow the application-service role in `project-layout-modules`.
+- `Infrastructure` references `Application` and `Domain` and supplies the selected persistence.
+- Selected `Web`, `Functions` and `Worker` projects are process entry points and composition roots, each referencing `Application` and, when selected, `Infrastructure`. Durable Functions is an extension in `Functions`, not its own project. Integration fixture infrastructure has its own project.
 
 ## Check
 

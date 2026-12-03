@@ -11,19 +11,11 @@ Applies to a service that owns or consumes a `.proto`. Whether a hop is gRPC at 
 
 ## Proto names are wire vocabulary
 
-A `.proto` message keeps the native RPC `*Request` and `*Response` names: generated and wire-only. The application's C# payload follows `dtos`.
-
-```csharp
-// CORRECT: proto keeps RPC vocabulary; the C# payload is named for what it is
-Task<Result<Shipment, DispatchError>> DispatchAsync(...);
-
-// WRONG: wire naming leaking into the application signature
-Task<Result<ShipmentResponse, DispatchError>> DispatchAsync(...);
-```
+Keep the native RPC `*Request` and `*Response` names on `.proto` messages, generated and wire-only. Name the application's C# payload by `dtos`: `Task<Result<Shipment, DispatchError>>`, not `Result<ShipmentResponse, …>`.
 
 ## Each side owns its mappers
 
-Convert between proto and domain types as `mapping` says, with the client and server sides each owning their own mappers.
+Convert between proto and domain types as `mapping` says, with client and server each owning their mappers.
 
 ```csharp
 internal static class ShipmentMappers
@@ -32,34 +24,25 @@ internal static class ShipmentMappers
     {
         public Shipment ToShipment() => ...;
     }
-
-    extension(Proto.ShipmentStatusType status)
-    {
-        public ShipmentStatus ToShipmentStatus() => ...;
-    }
 }
 ```
 
 ## What crosses the wire
 
-- The wire carries an open string code, a published message and a semantic kind; discriminated unions and Results stay in-process.
-- A client maps an application-error `RpcException` back to its operation-owned error with a total `ToXError()` extension, using a private `FrozenDictionary<string, XError>` of reconstructible case instances keyed by code. Validate code, message and kind. An unknown code, or a known code whose message or kind changed, throws an operation-specific contract-mismatch exception carrying the original `RpcException`, so a deployment skew surfaces as a mismatch rather than a business `Unknown` case.
+- Send an open string code, a published message and a semantic kind; keep discriminated unions and Results in-process.
+- A client maps an application-error `RpcException` to its operation-owned error with a total `ToXError()` extension over a private `FrozenDictionary<string, XError>` of reconstructible case instances keyed by code, validating code, message and kind. An unknown code, or a known code whose message or kind changed, throws an operation-specific contract-mismatch exception carrying the original `RpcException`, so deployment skew surfaces as a mismatch, not a business `Unknown`.
 
 ```csharp
 private static readonly FrozenDictionary<string, OrderError> errors =
-    new OrderError[]
-    {
-        new OrderError.CustomerNotFound(),
-        new OrderError.AddressRejected()
-    }
-    .ToFrozenDictionary(error => error.Definition.Code);
+    new OrderError[] { new OrderError.CustomerNotFound(), new OrderError.AddressRejected() }
+        .ToFrozenDictionary(error => error.Definition.Code);
 ```
 
-- Put only reconstructible cases in the map. A case with a payload needs structured wire detail and an explicit mapper that rebuilds the payload; if the transport doesn't carry that data, the case stays in-process.
+- Put only reconstructible cases in the map. A case with a payload needs structured wire detail and an explicit mapper that rebuilds it; without that transport data, the case stays in-process.
 
 ## Credentials belong to the client registration
 
-- Register each generated client with `AddGrpcClient<T>` and attach the token in an `AddCallCredentials` callback. It runs per call and resolves from the container then, so the token service refreshes an expiring token. The scope string belongs to the client registration, since it describes what that stub may do.
+- Register each generated client with `AddGrpcClient<T>` and attach the token in an `AddCallCredentials` callback, which runs per call and resolves from the container then, so the token service refreshes an expiring token. The scope string belongs to the registration.
 
 ```csharp
 services.AddGrpcClient<Proto.Escrow.EscrowClient>(o => o.Address = new Uri(address))
@@ -70,16 +53,16 @@ services.AddGrpcClient<Proto.Escrow.EscrowClient>(o => o.Address = new Uri(addre
     });
 ```
 
-- Send call credentials only over TLS: use an `https` address for a client that has `AddCallCredentials`, since gRPC applies `CallCredentials` only to a TLS channel. If a development environment must send them over `http`, set `UnsafeUseInsecureChannelCallCredentials` on the channel explicitly and only there.
-- Keep auth out of call sites (no `Metadata` built by callers and passed to each stub method) and out of registration time (no token captured when the client is registered). When several stubs point at one service with the same scope, factor the callback into one extension.
+- Give a client with `AddCallCredentials` an `https` address: gRPC applies `CallCredentials` only over TLS. Where a development environment must use `http`, set `UnsafeUseInsecureChannelCallCredentials` explicitly on that channel only.
+- Attach auth only in that callback: not as `Metadata` built at call sites, nor as a token captured at registration. Factor the callback into one extension when several stubs share a service and scope.
 
 ## Cancellation precedes error mapping
 
-Catch caller cancellation before application errors and rethrow `OperationCanceledException` with the caller's token. Leave unrelated availability, network and protocol failures as their original `RpcException`, so retry and dead-letter behaviour works. Put the reusable cancellation predicate and operation-detail extraction in a shared gRPC utility library, and keep the case map and mismatch exception in the owning client.
+Catch caller cancellation before application errors and rethrow `OperationCanceledException` with the caller's token. Leave unrelated availability, network and protocol failures as their original `RpcException`, so retry and dead-letter behaviour works. Put the reusable cancellation predicate and operation-detail extraction in a shared gRPC utility library, and the case map and mismatch exception in the owning client.
 
 ## Enforcement
 
-Duplicate codes fail a mapper contract test. The total mapper is the only entry point (no public `TryToXError`, nullable parsers, parser-precedence chains or runtime assembly discovery). Publish and deploy updated contracts and clients before a server emits a new code.
+A mapper contract test fails duplicate codes. The total mapper is the only entry point, with no public `TryToXError`, nullable parsers, parser-precedence chains or runtime assembly discovery. Publish and deploy updated contracts and clients before a server emits a new code.
 
 ## Check
 

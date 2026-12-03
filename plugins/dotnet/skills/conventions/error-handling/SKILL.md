@@ -9,11 +9,9 @@ Owns the split between expected failures and exceptions, what may fail fast, and
 
 Carriers are `error-handling-carriers`, typed error unions `error-handling-results` and turning a result into a response `error-handling-terminals`; those three apply to projects that select Reunion and Dunet.
 
-- An expected failure gives the caller a legitimate branch: not found, invalid input, conflict, unauthenticated, forbidden, payment required, or another named domain outcome. Return it as an outcome. Infrastructure faults, violated invariants, programmer errors and cancellation stay exceptions.
-- Propagate the caller's token and let cancellation propagate as cancellation.
-- Catch only the dependency exceptions that define the selected policy, so cancellation, programmer errors and unexpected faults still propagate.
-- An outcome carries error data.
-- An error message carries no exception message, provider detail, SQL, stack trace, secret or unreviewed identifier.
+- Return an expected failure, one that gives the caller a legitimate branch (not found, invalid input, conflict, unauthenticated, forbidden, payment required or another named domain outcome), as an outcome carrying its error data. Throw infrastructure faults, violated invariants and programmer errors, and let cancellation propagate as cancellation with the caller's token.
+- Catch only the dependency exceptions that define the selected policy.
+- Keep error messages free of exception messages, provider detail, SQL, stack traces, secrets and unreviewed identifiers.
 
 ## Check
 
