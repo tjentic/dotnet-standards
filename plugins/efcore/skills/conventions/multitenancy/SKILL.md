@@ -7,34 +7,24 @@ description: "Use when adding or changing EF Core tenant visibility: global quer
 
 Owns multi-tenant EF Core visibility: composed stances, stance separation and filter declarations.
 
-A product's concrete stance classes, their registration and its repository qualifier vocabulary belong to that product's standards.
+A product's concrete stance classes, their registration and its repository qualifier vocabulary belong to its standards.
 
-## Visibility is composed
+## Composed visibility
 
-- Get visibility from what a context is built from. Ban per-query `IgnoreQueryFilters` mechanically: list it in `BannedSymbols.txt` with `BannedApiAnalyzers` and `RS0030 = error`.
+- Derive visibility from what a context is built from. Ban per-query `IgnoreQueryFilters` in `BannedSymbols.txt` with `BannedApiAnalyzers` and `RS0030 = error`.
 - Give each query class one data-access stance.
 
-## Filters are declared per entity
+## Filters
 
-- Declare filters per entity, independent of any tenant marker interface: the marker means "carries the owner id", and whether the entity is filtered is a per-entity decision.
-- Filter an entity only when its reads are tenant-private. If its core flow reads it across tenants (a public listing read by anonymous visitors, a counterparty's terms read by the responding party), leave it unfiltered and let a write-side interceptor that stamps the tenant guard the writes. Filter owner-private reads, and split any public browse off to a tenant-independent read context.
-- Write the filter against the current context's tenant, not a tenant id frozen into a shared model. The private-read context exposes its tenant value, its established context-capability model composition applies this per-entity configuration, and `OnModelCreating` stays with the owning base. A public-read context uses its own tenant-independent map.
+- Declare filters per entity, independent of any tenant marker interface, which means only "carries the owner id".
+- Filter an entity only when its reads are tenant-private. Leave one read across tenants by its core flow (a public listing for anonymous visitors, a counterparty's terms read by the responder) unfiltered, with a tenant-stamping write interceptor guarding its writes. Filter owner-private reads and move any public browse to a tenant-independent read context.
+- Filter on the current context's tenant, not a tenant id frozen into a shared model. The private-read context exposes its tenant value, its established context-capability model composition applies the per-entity configuration, and `OnModelCreating` stays with the owning base. A public-read context uses its own tenant-independent map.
 
 ```csharp
-public sealed class PrivateOrderConfiguration : IEntityTypeConfiguration<PrivateOrder>
-{
-    private readonly PrivateReadDbContext context;
-
-    public PrivateOrderConfiguration(PrivateReadDbContext context)
-    {
-        this.context = context;
-    }
-
-    public void Configure(EntityTypeBuilder<PrivateOrder> builder) =>
-        builder.HasQueryFilter(order => order.TenantId == context.TenantId);
-}
+public void Configure(EntityTypeBuilder<PrivateOrder> builder) =>
+    builder.HasQueryFilter(order => order.TenantId == context.TenantId); // context: the injected PrivateReadDbContext
 ```
 
 ## Check
 
-Check that no query calls `IgnoreQueryFilters`, each filter is declared for a tenant-private entity, and the filter reads the current context's tenant.
+Check that no query calls `IgnoreQueryFilters`, each filter is on a tenant-private entity, and it reads the current context's tenant.

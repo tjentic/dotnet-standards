@@ -7,32 +7,32 @@ description: Use when deciding what a .NET service may depend on, how two servic
 
 Owns what a .NET service may depend on, how services talk to each other, and the protocol decision table.
 
-Applies to distributed services. The messaging role is `messaging` and the Protobuf conventions are `proto`.
+Applies to distributed services. Messaging is `messaging`; Protobuf is `proto`.
 
 ## Two kinds of service
 
-- An adapter service is a shared runtime dependency present in every host, such as identity or payments. Any service may call one synchronously and wait for it at startup, so those waits belong in the shared host helpers.
-- A data service owns its own data and audience and never depends on another data service's runtime, including waiting on one at startup. Cross-data-service coupling is published contracts and events only.
+- An adapter service, such as identity or payments, is a shared runtime dependency in every host. Any service may call one synchronously and wait for it at startup, through the shared host helpers.
+- A data service owns its data and audience and depends on no other data service's runtime, including at startup; it couples to others only through published contracts and events.
 - Where a standalone host lacks another data service's events at seed time, the producing service ships a seeding simulator that replays them; run no other data service, and let the simulator's events produce the projected rows (see `seeding-scope`).
-- Shared code consumed by every service models the intersection of what its consumers need. A member meaningful for only one audience is resolved by the caller and passed in, or lives in a separate abstraction that only the services with that concept depend on.
-- Share no transaction across services. Coordinate with messages through an outbox.
+- Shared code models the intersection of what its consumers need. Pass in a member meaningful to one audience from the caller, or put it in a separate abstraction only services with that concept depend on.
+- Coordinate across services with messages through an outbox, each service in its own transaction.
 
 ## The consumer chooses the protocol
 
-If you can name who calls an endpoint, the protocol is decided. The default is gRPC; HTTP appears only where something outside your control dictates the wire format.
+Default to gRPC; use HTTP only where something outside your control dictates the wire format.
 
 | Consumer | Protocol | Why |
 |---|---|---|
-| Your service to your service (sync) | gRPC | Both sides are yours: contract-first `.proto`, HTTP/2 multiplexing, smaller payloads, codegen at both ends |
+| Your service to your service (sync) | gRPC | Contract-first `.proto`, HTTP/2 multiplexing, smaller payloads, codegen at both ends |
 | Browser, mobile or SPA | HTTP/JSON | A browser can't open a raw gRPC connection |
 | Third party calling in (webhooks) | HTTP/JSON | The third party dictates the protocol |
 | OIDC and OAuth token endpoints | HTTP/JSON | OAuth is HTTP by specification |
-| Event-driven or fire-and-forget | Message bus | If the caller doesn't need an answer now, it is a message |
+| Event-driven or fire-and-forget | Message bus | The caller doesn't need an answer now |
 
 ## Synchronous hops
 
-- Keep one `.proto` per service as the single source of truth, with the client and server generated from it and no hand-written contract on either side. A service's RPC surface mirrors its in-process facade: the same command and query operations.
-- Register clients with `AddGrpcClient<T>()` against a logical service name that Aspire's `AddServiceDiscovery()` resolves, so no URL is hard-coded. Authenticate service-to-service calls with a `client_credentials` bearer token in the call metadata, from the platform's token service.
+- Keep one `.proto` per service as the single contract, generating client and server from it. Its RPC surface mirrors the in-process facade's commands and queries.
+- Register clients with `AddGrpcClient<T>()` against a logical service name that `AddServiceDiscovery()` resolves, so no URL is hard-coded. Authenticate service-to-service calls with a `client_credentials` bearer token from the platform's token service in the call metadata.
 - Frontends reach a service through its HTTP edge, not gRPC-Web.
 
 ```csharp
@@ -41,18 +41,18 @@ services.AddGrpcClient<Proto.Escrow.EscrowClient>(options => options.Address = n
 
 ## HTTP surfaces
 
-- Write new endpoints, including webhooks and any net-new edge endpoint, as minimal APIs. Existing public APIs keep their controllers; let the two converge over time rather than rewriting working edge endpoints.
-- Consume HTTP you don't own through a typed Refit interface (`[Get]` and `[Post]` annotated, registered with `AddRefitClient<T>()`, base address and auth handler attached at registration). Use raw `HttpClient` only where Refit can't model the call, not a hand-rolled `IHttpClientFactory.CreateClient()` with manual `JsonDocument` parsing for a call a typed interface can express.
-- Call your own services over gRPC; Refit there means two contract surfaces for one service. The only exception is a temporary transition window before a service has its RPC surface.
-- A stateful singleton that injects a typed client captures one `HttpMessageHandler` for the process lifetime, with no handler rotation. Accept that only for a stable, infrequently used internal endpoint; a hot or DNS-volatile client stays scoped or transient so the factory rotates handlers.
+- Write new endpoints, including webhooks, as minimal APIs. Existing public APIs keep their controllers and converge over time.
+- Consume HTTP you don't own through a typed Refit interface (`[Get]`, `[Post]`, registered with `AddRefitClient<T>()` with base address and auth handler). Use raw `HttpClient` only where Refit can't model the call.
+- Call your own services over gRPC, except with Refit during a temporary transition before a service has its RPC surface.
+- A typed client injected into a stateful singleton keeps one `HttpMessageHandler` for the process lifetime; allow that only for a stable, infrequently used internal endpoint, and keep hot or DNS-volatile clients scoped or transient.
 
-## Serving gRPC and HTTP from one host
+## One host for gRPC and HTTP
 
-Kestrel maps both in one app. gRPC needs HTTP/2 end to end: over TLS it negotiates through ALPN, but the production ingress must speak HTTP/2 all the way through. gRPC multiplexes over one long-lived connection, so a naive L4 balancer pins all traffic to one backend; per-call balancing needs a gRPC-aware L7 proxy. Configure auth, error mapping and logging once per protocol; `AddServiceDefaults()` covers most of it for both.
+Map both in one Kestrel app. Keep HTTP/2 end to end, including through the production ingress. Balance per call with a gRPC-aware L7 proxy, since gRPC multiplexes over one long-lived connection that an L4 balancer pins to one backend. Configure auth, error mapping and logging once per protocol; `AddServiceDefaults()` covers most of it.
 
 ## What Aspire gives
 
-Aspire removes the plumbing, not the protocol decision. `AddServiceDiscovery()` resolves logical names from injected configuration, so `HttpClient` and gRPC channels target `https://payments` rather than an environment-specific URL. `AddServiceDefaults()` applies OpenTelemetry, health checks and `AddStandardResilienceHandler()` to gRPC and HTTP clients. `AddRefitClient<T>()` and `AddGrpcClient<T>()` both point at the logical service name. `.proto` generation, shared contracts, versioning and auth stay yours.
+`AddServiceDiscovery()` resolves logical names such as `https://payments` from injected configuration for `HttpClient`, gRPC, `AddRefitClient<T>()` and `AddGrpcClient<T>()`. `AddServiceDefaults()` adds OpenTelemetry, health checks and `AddStandardResilienceHandler()` to both client kinds. The protocol decision, `.proto` generation, shared contracts, versioning and auth stay yours.
 
 ## Check
 

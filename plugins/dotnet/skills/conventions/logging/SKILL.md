@@ -7,7 +7,7 @@ description: Use when adding or changing logging in a .NET project that uses Mic
 
 Owns the project's `Log.cs`, its source-generated `[LoggerMessage]` methods, and the observability rule.
 
-- Every log message is a source-generated `[LoggerMessage]` method, in place of inline `logger.LogInformation`, `LogWarning` or `LogError` calls. Each project owns one `Log.cs`, an `internal static partial class Log`, with one method per message, called as `logger.PublishedOrderEvents(count)`.
+- Write every log message as a source-generated `[LoggerMessage]` method, not an inline `logger.LogInformation`, `LogWarning` or `LogError` call, in the project's one `Log.cs` (`internal static partial class Log`), one method per message, called as `logger.PublishedOrderEvents(count)`.
 
 ```csharp
 [LoggerMessage(Level = LogLevel.Information, Message = "Published {Count} order events")]
@@ -15,10 +15,9 @@ internal static partial void PublishedOrderEvents(this ILogger logger, int count
 ```
 
 - Set `CA1848` to `error` in `.editorconfig`.
-- `Log.cs` takes one `#region` per emitting class, named for that class.
-- Keep the classic `this ILogger` receiver in a `[LoggerMessage]` declaration; it is the one exception to the `mapping` convention's `extension()` blocks, because the method must be `partial`.
-- For a hard-to-trace problem, inject `ILogger<T>` into the relevant class and log the key state. Those loggers stay in production code.
-- A one-off investigation probe adds its `[LoggerMessage]` method to `Log.cs`, uses it, and deletes the entry once the bug is fixed.
+- Give `Log.cs` one `#region` per emitting class, named for that class.
+- Keep the classic `this ILogger` receiver on a `[LoggerMessage]` method, which must be `partial`: the one exception to `mapping`'s `extension()` blocks.
+- For a hard-to-trace problem, inject `ILogger<T>` into the relevant class and log the key state; those loggers stay in production code. Add a one-off probe's `[LoggerMessage]` method to `Log.cs` and delete it once the bug is fixed.
 
 ## Check
 

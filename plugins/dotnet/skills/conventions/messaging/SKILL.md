@@ -7,11 +7,11 @@ description: Use when publishing integration events through an outbox or writing
 
 Owns the integration-event publisher role and the processor that pumps a broker subscription.
 
-Applies to services that publish or consume integration events through a message broker. `domain-events` owns the boundary between domain and integration events and the pre-commit translation, including broker events the same service's own worker consumes. The class that reacts to a message is its `<Event>Handler`.
+Applies to services that publish or consume integration events through a message broker. `domain-events` owns the domain-to-integration translation, including events the same service's own worker consumes. The class that reacts to a message is its `<Event>Handler`.
 
-## Publish through the one generic publisher
+## Publishing
 
-Publish through `IIntegrationEventPublisher.PublishAsync<TEvent>`, which stages the event in the outbox and commits with the caller's unit of work. It is the one broker-abstraction role per solution, generic over the event type.
+Publish through `IIntegrationEventPublisher.PublishAsync<TEvent>`, the one broker-abstraction role per solution, which stages the event in the outbox to commit with the caller's unit of work.
 
 ```csharp
 public interface IIntegrationEventPublisher
@@ -21,11 +21,11 @@ public interface IIntegrationEventPublisher
 }
 ```
 
-## The processor pumps a subscription, the handler reacts to it
+## Processing
 
-- Name the role that pumps a broker subscription `<Subscription>Processor`, such as `OrderEventsProcessor`: a `BackgroundService` in the infrastructure project that owns one subscription, dispatches each received message to its `<Event>Handler`, then settles it. (`HostedService` names the host mechanism, `Consumer` is the handler's role in some SDKs, `Worker` has no contract, `Listener` and `Subscriber` read as the handler.)
-- Give the processor explicit `private readonly` fields assigned with `this.` (no primary-constructor capture), and use the broker SDK's own type (`ServiceBusProcessor` below) as the receive source.
-- Dispatch each message to its handler in a fresh DI scope (the processor is a singleton and handlers are scoped). The processor settles the message (complete, abandon or dead-letter) once its handler has run; the handler owns only the business reaction. A handler that throws leaves the message unsettled, so the broker redelivers it and dead-letters it after its maximum delivery count. Register the `ServiceBusProcessor` with `AutoCompleteMessages = false`.
+- Pump each broker subscription with one `<Subscription>Processor`, such as `OrderEventsProcessor`: a `BackgroundService` in the infrastructure project that dispatches each message to its `<Event>Handler`, then settles it. Use `Processor`, not `HostedService`, `Consumer`, `Worker`, `Listener` or `Subscriber`.
+- Give the processor explicit `private readonly` fields assigned with `this.`, and receive through the broker SDK's own type, such as `ServiceBusProcessor`.
+- Dispatch each message in a fresh DI scope, since the processor is a singleton and handlers are scoped. The handler owns only the business reaction; the processor completes, abandons or dead-letters the message after it runs. A handler that throws leaves the message unsettled for the broker to redeliver and dead-letter after its maximum delivery count. Register the `ServiceBusProcessor` with `AutoCompleteMessages = false`.
 
 ```csharp
 internal sealed class OrderEventsProcessor : BackgroundService

@@ -7,25 +7,20 @@ description: Use when writing or changing a browser end-to-end scenario with Req
 
 Owns browser end-to-end scenario authoring: fast-forward setup, headless runs and readiness gates.
 
-Applies to browser suites that use Gherkin with Reqnroll and Playwright. Naming and the assertion library are `testing`. These rules hold for every UI suite in a solution; a suite adds only its own fast-forward mechanics and the shape of its seed state.
+Applies to every Gherkin UI suite using Reqnroll and Playwright; a suite adds only its own fast-forward mechanics and seed-state shape. Naming and assertions are `testing`.
 
 ```gherkin
-Feature: Clock
+Scenario Outline: Elapsed_PastStart_ReturnsDuration
+  Given a clock already started at "<start>"
+  When the clock advances to "<now>"
+  Then the elapsed time reads "<expected>"
 
-  Scenario Outline: Elapsed_PastStart_ReturnsDuration
-    Given a clock already started at "<start>"
-    When the clock advances to "<now>"
-    Then the elapsed time reads "<expected>"
-
-    Examples:
-      | start    | now      | expected |
-      | 09:00:00 | 09:30:00 | 00:30:00 |
-      | 09:00:00 | 09:00:00 | 00:00:00 |
+  Examples:
+    | start    | now      | expected |
+    | 09:00:00 | 09:30:00 | 00:30:00 |
 ```
 
 ```csharp
-using static Microsoft.Playwright.Assertions;
-
 [Binding]
 public sealed class ClockSteps
 {
@@ -65,30 +60,30 @@ public sealed class ClockSteps
 }
 ```
 
-The example shows the shape. The Scenario Outline title has the `Method_Scenario_ExpectedBehaviour` form, and its `Examples` table keeps `expected` as the last column, like a `[Theory]`'s last parameter. `ClockSteps` takes its `IPage` and fixture as constructor-assigned `private readonly` fields with `this.` (both parameters shadow their fields), uses unqualified members inside a step, and groups its `Given`, `When` and `Then` steps under one `#region` per behaviour. The `Given` fast-forwards by reading the seeded clock's id off the fixture, with no navigation or clicks. Only the `When` drives the browser, for the behaviour the title names. The `Then` asserts page state with Playwright's auto-retrying `Expect`.
+Use that shape: a `Method_Scenario_ExpectedBehaviour` outline title with `expected` as the last `Examples` column; `IPage` and fixture as `private readonly` fields assigned with `this.`; unqualified members inside steps; one `#region` per behaviour; a `Given` that only reads seeded ids; a `When` that drives only the titled behaviour; a `Then` using Playwright's auto-retrying `Expect`.
 
-## One behaviour, starting at the nearest verified state
+## Scenario scope
 
-A scenario starts at the nearest verified state and drives only its own behaviour and assertion. If a happy path already covers `create → book`, a scenario that acts on a booking fast-forwards to "booked". Before writing a setup `When` or `And`, ask whether it proves the behaviour in the scenario title or only gets to the starting line; if only the latter and another scenario covers it, make it a fast-forward `Given`.
+Start each scenario at the nearest verified state and drive only its own behaviour and assertion: if a happy path covers `create → book`, a scenario acting on a booking fast-forwards to "booked". Make any setup step that another scenario already covers a fast-forward `Given`, not a `When` or `And`.
 
-## Fast-forward without UI replay
+## Fast-forward
 
-- A setup `Given` reads pre-seeded data off the suite's fixture and puts the id on scenario state, with no navigation or clicks. Where the starting state doesn't exist yet, add the seeded state and a `Given`. Where `seeding-scope` forbids seeding that lifecycle row (an invitation, say), create the prerequisite through its real production API or handler from a non-UI `Given`.
-- A scenario that needs real external-provider state can't be pure-seed fast-forwarded (a seeder writes only what production writes directly, and a payment provider emits only on live webhooks). A scenario whose assertion needs a genuine provider object (a refund reversing a real charge) runs the real paying flow. Split it: the cheap state-transition assertion starts from seeded state, and the provider-dependent assertion stays on a flow that actually paid.
+- A setup `Given` reads pre-seeded data off the fixture and puts the id on scenario state, without navigation or clicks. Add seeded state and a `Given` when the starting state is missing. Where `seeding-scope` rules out seeding that lifecycle row (an invitation, say), create it through its real production API or handler from a non-UI `Given`.
+- A seeder writes only what production writes directly, so state that a real external provider must create can't be seeded. Split such a scenario: the state-transition assertion starts from seeded state, and an assertion needing a genuine provider object (a refund reversing a real charge) stays on a flow that actually paid.
 
-## Headless by default
+## Runs
 
-Run Playwright headless, and headed only when a person is watching. Treat a suite that died at fixture startup as an environment problem, such as an unhealthy container, before debugging application code.
+Run Playwright headless; run headed only when a person is watching. When a suite dies at fixture startup, check the environment, such as an unhealthy container, before application code.
 
 ## Another service's state
 
-Never inline a SQL string against another service's tables, in a fixture or in the shared harness (which is service-agnostic and would have to move the moment it named one service's table). Put the read in a small `XDb` class in that service's E2E helpers, and make the suite depend on it explicitly.
+Read another service's tables through a small `XDb` class in that service's E2E helpers, which the suite depends on explicitly, keeping SQL for those tables out of the suite's fixture and the service-agnostic shared harness.
 
 ## Readiness gates
 
-- A readiness gate asserts what the tests consume: the identities the suite transacts as and every field it depends on. A row count can be satisfied by records the tests never touch, and a payout owner with its payee account provisioned but not its payer side reads as ready and then fails the first charge.
-- Whether the gate also belongs after a reset depends on whether the resetter clears those rows: if it excludes the provisioning tables, a post-reset gate polls a condition already true; if it truncates them, it re-drives the registration chain and the first test after each reset races that window. Check the resetter's exclusion list. The gate at boot is always required, or the suite fails its first test and passes the same call later, which looks like flakiness.
+- Gate on what the tests consume: the identities the suite transacts as and every field it depends on, not a row count. A payout owner with its payee account provisioned but not its payer side is not ready.
+- Always gate at boot. Gate after a reset too when the resetter truncates the provisioning tables, so the first test doesn't race re-registration; skip it when the resetter excludes them. Check the resetter's exclusion list.
 
 ## Check
 
-Check that no setup step replays UI another scenario covers, the `Then` uses `Expect`, and any readiness gate checks the identities and fields the suite uses.
+Check that no setup step replays UI another scenario covers, each `Then` uses `Expect`, and each readiness gate checks the identities and fields the suite uses.

@@ -7,19 +7,17 @@ description: "Use when laying out a modular .NET service or a layered shared lib
 
 Owns module and library layering, visibility, project naming and the cross-module rules.
 
-Applies only to a modular service or layered shared-library architecture. It covers **modules** (a unit of audience-facing functionality) and **shared libraries** not tied to one module's data; the layering is the same, except that several modules or services consume a shared library.
+Applies only to a modular service or layered shared library. A module is a unit of audience-facing functionality; a shared library, not tied to one module's data, has the same layering and is consumed by several modules or services.
 
 ## Layers
 
-Pick the layers the component needs; not every module has all five.
-
-| Layer | Purpose | Visibility |
-|---|---|---|
-| `X.Contracts` | Cross-boundary surface: interfaces, events, marker types and value types other consumers see | `public` |
-| `X.Domain` | Entities, value objects, domain events. Pure types with no infrastructure dependencies | `internal` |
-| `X.Application` | Service and repository interfaces, validators, internal DTOs, mappers | `internal` |
-| `X.Infrastructure` | EF configurations, `DbContext`, concrete implementations, event handlers, DI registration | `internal` |
-| `X.Api` | Controllers and HTTP-specific extensions. Modules only: a shared library exposes no HTTP | `internal` |
+| Layer | Holds | Add it for | Visibility |
+|---|---|---|---|
+| `X.Contracts` | Interfaces, events, marker and value types other consumers see | A cross-boundary surface: a cross-module facade, cross-service events, public types | `public` |
+| `X.Domain` | Entities, value objects, domain events, with no infrastructure dependencies | Any of those | `internal` |
+| `X.Application` | Service and repository interfaces, validators, internal DTOs, mappers | Abstractions distinct from their implementations | `internal` |
+| `X.Infrastructure` | EF configurations, `DbContext`, implementations, event handlers, DI registration | Implementations or EF mappings | `internal` |
+| `X.Api` | Controllers and HTTP-specific extensions | HTTP endpoints; modules only | `internal` |
 
 ```text
 Contracts       → Kernel (and other Contracts when sharing base types)
@@ -29,22 +27,18 @@ Infrastructure  → Application, Domain, Contracts, Kernel, framework deps
 Api             → Application, Contracts, Kernel, ASP.NET
 ```
 
-- Point arrows only inward: `Domain` never references `Infrastructure`, and `Contracts` never references `Application`.
-- Add a layer only when the component needs it: `Contracts` for a cross-boundary surface (a cross-module facade, cross-service events, public types; a purely internal helper has none); `Domain` for entities, value objects or domain events; `Application` when abstractions are distinct from their infrastructure implementations; `Infrastructure` for concrete implementations behind those abstractions or EF mappings; `Api` for HTTP endpoints.
-- An application service in `Application` orchestrates one use case: `OrderService.PlaceAsync` returns the operation value or completion, with the use case's expected failures.
+- Add only the layers the component needs, and point references only inward.
+- An application service orchestrates one use case: `OrderService.PlaceAsync` returns the operation value or completion, with the use case's expected failures.
+- Resolve `TimeProvider` in `Application` or `Infrastructure` once per operation and pass the instant into domain methods; an EF-materialized entity can't hold a clock. Declare an `IClock` in `Domain` only when a domain service consumes it, implemented in `Infrastructure` over `TimeProvider`.
 
-## Time
+## Visibility
 
-Resolve `TimeProvider` in `Application` or `Infrastructure`, once per operation, and pass the instant into domain methods as a value. An entity holds no clock, because EF materializes it and can't inject one. Declare an `IClock` in `Domain` only when a domain service consumes it, implemented in `Infrastructure` over `TimeProvider`.
-
-## Visibility cascade
-
-- `*.Contracts` types are `public`. `*.Domain` entities are `internal` by default, promoted to `public` only where another module legitimately needs the type, such as a cross-module read-projection target. `*.Application` interfaces and `*.Infrastructure` implementations are `internal`, with `InternalsVisibleTo` for the module's own Infrastructure and Api assemblies. Declare `InternalsVisibleTo` for the unit and integration test assemblies on the owning project.
-- `*.Api` controllers are `internal` too. ASP.NET's default `ControllerFeatureProvider.IsController` requires a public type, so this needs a custom provider overriding `IsController`; without one the routes silently don't exist. Make a controller `public` only where something outside the assembly resolves the type.
+- Make `*.Domain` entities `internal`, promoted to `public` only where another module needs the type, such as a cross-module read-projection target. Give `InternalsVisibleTo` to the module's own Infrastructure and Api assemblies and, on the owning project, its unit and integration test assemblies.
+- Keep `*.Api` controllers `internal` with a custom `ControllerFeatureProvider` overriding `IsController`; the default discovers only public types, so without it the routes silently don't exist. Make a controller `public` only where something outside the assembly resolves the type.
 
 ## Project naming
 
-A module's project names include the owning service segment, and genuinely cross-service shared libraries are unprefixed. A shared library takes the same per-layer folders without the `<Service>` segment and without an `Api` project.
+Prefix a module's projects with its service segment; leave genuinely cross-service shared libraries unprefixed, with the same per-layer folders minus the `<Service>` segment and `Api`.
 
 ```text
 <Service>/Modules/<Module>/
@@ -52,7 +46,7 @@ A module's project names include the owning service segment, and genuinely cross
   <Product>.<Service>.<Module>.Domain/
   <Product>.<Service>.<Module>.Application/
   <Product>.<Service>.<Module>.Infrastructure/
-  <Product>.<Service>.<Module>.Api/  a module's endpoint layer
+  <Product>.<Service>.<Module>.Api/
   Tests/
     <Product>.<Service>.<Module>.UnitTests/
     <Product>.<Service>.<Module>.IntegrationTests/
@@ -60,14 +54,14 @@ A module's project names include the owning service segment, and genuinely cross
 
 ## Cross-module rules
 
-- Run zero cross-module runtime queries: every module reads only from its own `DbContext`, per stance too. Where a module has both a tenant-bound context and a tenant-independent read context, the read context still composes only that module's own model configuration. Add no service-wide context over every module's model, not even for integration fixtures; each fixture reads back through the owning module's own context.
-- Cross-module communication is a facade or an event: an `IXModule` facade in `Contracts` for commands and narrow queries, or an integration event for fan-out.
-- A module locks only its own rows. The owner enforces its own invariant, through a role interface it calls that the other modules implement over their own data, or through an event; a facade exposes a use case, never a lock.
-- Cross-module foreign keys are plain primitives (`int WarehouseId`, `Guid UserId`), with no navigation property across a boundary. Shared reference vocabulary is an enum in the shared contracts package, not a table every module keys into, and there is no shared reference `DbContext`.
+- Each module reads only from its own `DbContext`, per stance too: a tenant-independent read context composes only that module's model configuration. Add no service-wide context over every module's model; even integration fixtures read back through the owning module's context.
+- Communicate across modules through an `IXModule` facade in `Contracts` for commands and narrow queries, or an integration event for fan-out.
+- A module locks only its own rows. The owner enforces its invariant through a role interface it calls that other modules implement over their own data, or through an event. A facade exposes a use case, never a lock.
+- Hold cross-module foreign keys as plain primitives (`int WarehouseId`, `Guid UserId`) with no navigation property. Put shared reference vocabulary in an enum in the shared contracts package, not a shared table or reference `DbContext`.
 
-## A module facade adapts a use case
+## Module facades
 
-An `IXModule` implementation is a cross-module adapter. It depends on the owning module's application service or a focused use-case interface and forwards the declared `Option` or `Result` directly. It injects no repository, mapper or `DbContext`, and duplicates no mapping, validation or typed-result reconstruction. Add the operation to the cohesive `IXService` where it belongs, or introduce a focused query or command service if that interface has grown too broad. Where the cross-module contract needs different semantics, implement them as an application use case and keep the facade as its adapter.
+An `IXModule` implementation is an adapter: it depends on the owning module's application service or a focused use-case interface and forwards its `Option` or `Result` directly, with no repository, mapper, `DbContext`, mapping, validation or result reconstruction of its own. Add the operation to the cohesive `IXService`, or a focused query or command service if that has grown too broad. Implement different cross-module semantics as an application use case the facade adapts.
 
 ## Check
 
