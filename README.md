@@ -36,7 +36,7 @@ flowchart TB
 
 To start, select `dotnet` in a project with the plugin list from the tjentic marketplace, then open a session and invoke a skill such as `dotnet:naming`. The marketplace entries for these plugins are added separately.
 
-Write each rule as [`template:writing`](https://github.com/tjentic/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says. The rules were ported from the TJ Agents `dotnet` repository at [`8aadd89`](https://github.com/tj-agents/dotnet/tree/8aadd894a6cfe3820a1582b3abc58cc7356ae189) (private) and `aspire` at [`17fbb2e`](https://github.com/tj-agents/aspire/tree/17fbb2ed7d6324bf0a57c3e08c824bc44cd8e045).
+The rules were ported from the TJ Agents `dotnet` repository at [`8aadd89`](https://github.com/tj-agents/dotnet/tree/8aadd894a6cfe3820a1582b3abc58cc7356ae189) (private) and `aspire` at [`17fbb2e`](https://github.com/tj-agents/aspire/tree/17fbb2ed7d6324bf0a57c3e08c824bc44cd8e045).
 
 ## Plugins
 
