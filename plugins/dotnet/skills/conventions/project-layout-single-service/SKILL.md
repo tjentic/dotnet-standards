@@ -1,6 +1,6 @@
 ---
 name: project-layout-single-service
-description: "Use when laying out a single-service .NET repository: its projects, optional hosts, test projects and project reference direction."
+description: "Use when laying out or changing a single-service .NET repository: its projects, optional hosts, test projects and project reference direction."
 ---
 
 # Single-service structure

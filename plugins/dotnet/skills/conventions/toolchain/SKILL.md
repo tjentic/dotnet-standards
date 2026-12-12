@@ -1,6 +1,6 @@
 ---
 name: toolchain
-description: Use when configuring the .NET build's analyzers, deciding whether a rule belongs in an analyzer or in prose, or banning an API.
+description: Use when configuring the .NET build's analyzers or their severities, banning an API, or deciding whether a rule belongs in an analyzer or in prose.
 ---
 
 # .NET toolchain

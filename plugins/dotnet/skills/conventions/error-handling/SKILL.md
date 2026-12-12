@@ -1,6 +1,6 @@
 ---
 name: error-handling
-description: Use when deciding whether a C# failure is an exception or an expected outcome the caller branches on, what an error may say, or where a catch may translate an exception.
+description: "Use when writing C# that can fail: throwing or catching an exception, returning an expected failure the caller branches on, or writing an error message."
 ---
 
 # .NET error handling

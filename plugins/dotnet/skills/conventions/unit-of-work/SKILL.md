@@ -1,6 +1,6 @@
 ---
 name: unit-of-work
-description: Use when deciding who stages changes, who commits, or what envelope a commit runs in.
+description: Use when writing a use case, repository or outbox publisher that stages or saves changes, or deciding who commits and what envelope a commit runs in.
 ---
 
 # Unit of work

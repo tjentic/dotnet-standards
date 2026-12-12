@@ -1,6 +1,6 @@
 ---
 name: domain-ddd
-description: "Use when modelling a domain with domain-driven design: deciding entity or value object, drawing an aggregate boundary, or placing a rule in a domain service."
+description: Use when writing or changing a C# entity, value object, aggregate or domain service, or deciding entity or value object, an aggregate boundary or where a domain rule goes.
 ---
 
 # Domain-driven design building blocks

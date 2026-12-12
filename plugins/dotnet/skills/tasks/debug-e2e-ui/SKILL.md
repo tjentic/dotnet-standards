@@ -1,6 +1,6 @@
 ---
 name: debug-e2e-ui
-description: Use when a browser end-to-end scenario fails and you need to reproduce it through the full-stack harness and find its cause.
+description: Use when reproducing a failing browser end-to-end scenario through the full-stack harness and finding its cause.
 ---
 
 # Debug a browser end-to-end suite
