@@ -1,6 +1,6 @@
 ---
 name: unit-of-work
-description: Use when writing or reviewing a C# use case, repository or outbox publisher that stages or saves changes, or deciding who commits and what envelope a commit runs in.
+description: Use when writing a C# use case, repository or outbox publisher that stages or saves changes, deciding who commits and what envelope a commit runs in, or reviewing any of these.
 ---
 
 # Unit of work

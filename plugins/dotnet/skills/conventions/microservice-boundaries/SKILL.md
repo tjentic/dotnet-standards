@@ -1,6 +1,6 @@
 ---
 name: microservice-boundaries
-description: Use when deciding what a .NET service or its shared code may depend on, adding a call between services, a new endpoint or webhook, or a client for HTTP you don't own, choosing how services communicate, or reviewing any of these.
+description: Use when deciding what a .NET service or its shared code may depend on, adding a call between services, an endpoint, webhook or HTTP client, choosing which protocol an endpoint or client uses, or reviewing any of these.
 ---
 
 # Service boundaries and communication
