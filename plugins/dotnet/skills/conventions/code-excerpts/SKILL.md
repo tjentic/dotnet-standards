@@ -1,6 +1,6 @@
 ---
 name: code-excerpts
-description: Use when quoting C# code in a review, explanation, chat reply or pull request comment.
+description: Use when quoting C# code in a review, explanation, chat reply, pull request, issue or other written text.
 ---
 
 # C# code excerpts

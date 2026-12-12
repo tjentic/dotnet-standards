@@ -1,6 +1,6 @@
 ---
 name: domain-values
-description: "Use when writing a small immutable C# value or multi-value result: choosing struct or record, writing its static factory or a Try method."
+description: "Use when writing or reviewing a small immutable C# value or multi-value result: choosing struct or record, writing its static factory or a Try method."
 ---
 
 # Value semantics and construction

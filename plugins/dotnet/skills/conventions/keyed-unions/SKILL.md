@@ -1,6 +1,6 @@
 ---
 name: keyed-unions
-description: Use when writing C# behaviour that varies by a closed key where the variants take different parameters or return types, resolved as a union through keyed dependency injection.
+description: Use when writing, reviewing or deciding C# behaviour that varies by a closed key where the variants take different parameters or return types, resolved as a union through keyed dependency injection.
 ---
 
 # Keyed unions
