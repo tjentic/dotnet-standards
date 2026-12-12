@@ -1,6 +1,6 @@
 ---
 name: microservice-boundaries
-description: Use when deciding what a .NET service or its shared code may depend on, how two services communicate or which protocol an endpoint or client uses, adding or changing a call between services, an endpoint, webhook or HTTP client, or reviewing these.
+description: Use when deciding what a .NET service or its shared code may depend on, how two services communicate or an endpoint's or client's protocol, adding or changing a distributed service's calls, endpoints, webhooks or HTTP clients, or reviewing these.
 ---
 
 # Service boundaries and communication
@@ -56,4 +56,4 @@ Map both in one Kestrel app. Keep HTTP/2 end to end, including through the produ
 
 ## Check
 
-For a new call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded. Check that a new endpoint or webhook is a minimal API unless it adds an action to an existing controller, and that HTTP you don't own goes through Refit unless Refit can't model the call.
+For a new call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded. Check that a new endpoint or webhook is a minimal API unless it adds an action to an existing controller, that HTTP you don't own goes through Refit unless Refit can't model the call, and that no stateful singleton holds a typed client unless its endpoint is internal, stable and rarely used.
