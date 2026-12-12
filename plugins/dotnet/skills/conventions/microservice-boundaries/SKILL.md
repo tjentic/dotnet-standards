@@ -41,7 +41,7 @@ services.AddGrpcClient<Proto.Escrow.EscrowClient>(options => options.Address = n
 
 ## HTTP surfaces
 
-- Write new endpoints, including webhooks, as minimal APIs. Existing public APIs keep their controllers and converge over time: a new action on an existing controller stays a controller action, and a new resource is a minimal API.
+- Write new endpoints, including webhooks, as minimal APIs. Existing public APIs keep their controllers and converge over time: a new action for a resource an existing controller already serves stays a controller action, and a new resource is a minimal API.
 - Consume HTTP you don't own through a typed Refit interface (`[Get]`, `[Post]`, registered with `AddRefitClient<T>()` with base address and auth handler). Use raw `HttpClient` only where Refit can't model the call.
 - Call your own services over gRPC, except with Refit during a temporary transition before a service has its RPC surface.
 - A typed client injected into a stateful singleton keeps one `HttpMessageHandler` for the process lifetime; allow that only for a stable, infrequently used internal endpoint, and keep hot or DNS-volatile clients scoped or transient.
@@ -56,4 +56,4 @@ Map both in one Kestrel app. Keep HTTP/2 end to end, including through the produ
 
 ## Check
 
-For a new call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded. Check that a new endpoint or webhook is a minimal API unless it adds an action to an existing controller, that HTTP you don't own goes through Refit unless Refit can't model the call, and that no stateful singleton holds a typed client unless its endpoint is internal, stable and rarely used.
+For a new call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded. Check that a new endpoint or webhook is a minimal API unless it adds an action for a resource an existing controller already serves, that HTTP you don't own goes through Refit unless Refit can't model the call, and that no stateful singleton holds a typed client unless its endpoint is internal, stable and rarely used.
