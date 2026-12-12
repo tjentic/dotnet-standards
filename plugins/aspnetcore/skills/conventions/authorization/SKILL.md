@@ -1,6 +1,6 @@
 ---
 name: authorization
-description: "Use when writing or reviewing access control in an ASP.NET Core service: permissions, roles, policies, handlers, object-level checks, revocation, or telling clients what a user may do."
+description: "Use when deciding, writing or reviewing access control in an ASP.NET Core service: permissions, roles, policies, handlers, object-level checks, revocation, or telling clients what a user may do."
 ---
 
 # Authorization

@@ -1,6 +1,6 @@
 ---
 name: design-checklist
-description: Use when writing or reviewing the design of a .NET change, before its code, to check that it decides architecture, layers, domain types, boundaries, errors, dependencies and tests.
+description: Use when writing or reviewing the design of a .NET change, to check that it decides architecture, layers, domain types, boundaries, errors, dependencies and tests before any code.
 ---
 
 # .NET design checklist
