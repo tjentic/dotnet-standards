@@ -1,6 +1,6 @@
 ---
 name: validation
-description: Use when validating input shape with FluentValidation, checking domain eligibility, or combining validation into a Reunion Result.
+description: Use when validating input shape with FluentValidation, checking domain eligibility, combining validation into a Reunion Result, or reviewing any of these.
 ---
 
 # Validation

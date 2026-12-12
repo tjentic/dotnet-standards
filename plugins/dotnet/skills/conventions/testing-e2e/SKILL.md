@@ -1,6 +1,6 @@
 ---
 name: testing-e2e
-description: Use when writing or changing a browser end-to-end scenario with Reqnroll and Playwright, its setup steps or readiness gate.
+description: Use when writing, changing or reviewing a browser end-to-end scenario with Reqnroll and Playwright, its setup steps or readiness gate.
 ---
 
 # End-to-end scenarios

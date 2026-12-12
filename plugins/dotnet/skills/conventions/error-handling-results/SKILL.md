@@ -1,6 +1,6 @@
 ---
 name: error-handling-results
-description: Use when declaring or changing an operation's typed error union, its error codes or messages, in a project that selects Reunion and Dunet.
+description: Use when declaring, changing or reviewing an operation's typed error union, its error codes or messages, in a project that selects Reunion and Dunet.
 ---
 
 # Typed application errors
