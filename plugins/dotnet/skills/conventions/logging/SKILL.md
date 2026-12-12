@@ -1,6 +1,6 @@
 ---
 name: logging
-description: Use when adding, changing or reviewing logging in .NET code through Microsoft.Extensions.Logging's ILogger, including a temporary debugging probe.
+description: Use when adding, changing or reviewing logging or a temporary debugging probe in a .NET project that uses Microsoft.Extensions.Logging.
 ---
 
 # Logging
