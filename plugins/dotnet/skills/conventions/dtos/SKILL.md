@@ -1,6 +1,6 @@
 ---
 name: dtos
-description: Use when naming a C# data shape that carries values between callers, such as a summary, a DTO or a page of results.
+description: Use when naming or writing a C# type that carries data between callers, such as a summary, a DTO or a page of results.
 ---
 
 # DTO naming

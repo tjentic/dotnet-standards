@@ -1,6 +1,6 @@
 ---
 name: comments
-description: Use when adding or reviewing a comment or XML documentation on a C# type or member, or deciding whether a member needs documenting.
+description: Use when adding, editing or reviewing a comment or XML documentation on a C# type or member, or deciding whether a member needs one.
 ---
 
 # Comments and XML documentation

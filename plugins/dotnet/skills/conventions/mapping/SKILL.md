@@ -1,6 +1,6 @@
 ---
 name: mapping
-description: Use when converting between C# types, writing a mapper or an extension method, or choosing how to convert an enum or lookup table.
+description: Use when converting between C# types, writing a mapper or an extension method, or converting an enum or lookup table.
 ---
 
 # Mapping and extensions

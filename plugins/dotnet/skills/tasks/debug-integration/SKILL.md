@@ -1,6 +1,6 @@
 ---
 name: debug-integration
-description: Use when an ASP.NET Core integration test fails and you need to reproduce it and find its cause.
+description: Use when reproducing a failing ASP.NET Core integration test and finding its cause.
 ---
 
 # Debug an integration suite

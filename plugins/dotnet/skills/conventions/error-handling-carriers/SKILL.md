@@ -1,6 +1,6 @@
 ---
 name: error-handling-carriers
-description: Use when choosing a return type for a .NET operation (Result, UnitResult, Option, nullable, collection or bool), or constructing, observing or composing Reunion carriers.
+description: Use when choosing a .NET method's return type (Result, UnitResult, Option, nullable, collection or bool), or constructing, observing or composing Reunion carriers.
 ---
 
 # Result and Option carriers

@@ -1,6 +1,6 @@
 ---
 name: specification
-description: Use when writing an EF Core specification, composing predicates, or deciding what a specification may capture or how it is evaluated.
+description: Use when writing an EF Core specification, composing predicates, or deciding what a specification may capture and how it is evaluated.
 ---
 
 # EF Core specifications

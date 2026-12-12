@@ -1,6 +1,6 @@
 ---
 name: query-building
-description: Use when composing an EF Core query in an injected query builder, or deciding the lifetime of a builder and what it may hold.
+description: Use when composing an EF Core query in an injected query builder, or deciding a builder's lifetime and what it may hold.
 ---
 
 # EF Core query building

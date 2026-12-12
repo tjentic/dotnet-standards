@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: "Use when writing or reviewing general C# style: null checks, populated-later members, braces, optional parameters, repeated literals, or whether a style rule belongs in `.editorconfig`."
+description: "Use when writing, editing or reviewing any C# code: null checks, members set later, braces, optional parameters, repeated literals, or whether a rule belongs in .editorconfig."
 ---
 
 # C# code style

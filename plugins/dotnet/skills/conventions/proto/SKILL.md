@@ -1,6 +1,6 @@
 ---
 name: proto
-description: "Use when writing or changing a gRPC service or client with Protobuf: message naming, mappers, what crosses the wire, call credentials, or mapping an RpcException to an error."
+description: "Use when writing or changing a .proto file or a gRPC service or client: message names, mappers, what crosses the wire, call credentials, or mapping an RpcException to an error."
 ---
 
 # gRPC and Protobuf

@@ -1,6 +1,6 @@
 ---
 name: persistence
-description: "Use when writing EF Core data access: repositories and IQueryable, cancellation, schema and table names, commits and transactions, migrations ownership, or foreign keys to read models."
+description: "Use when writing, changing or reviewing EF Core data access: a DbContext, repositories and IQueryable, cancellation, schema and table names, commits and transactions, migrations or foreign keys to read models."
 ---
 
 # EF Core persistence

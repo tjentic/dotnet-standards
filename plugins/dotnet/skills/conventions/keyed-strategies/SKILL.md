@@ -1,6 +1,6 @@
 ---
 name: keyed-strategies
-description: Use when behaviour varies by a closed key such as an enum and every variant shares one interface, resolved through keyed dependency injection.
+description: Use when writing, reviewing or deciding C# behaviour that varies by a closed key such as an enum, with every variant behind one interface resolved through keyed dependency injection.
 ---
 
 # Keyed strategies

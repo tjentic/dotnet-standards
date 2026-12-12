@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Use when naming a .NET test or choosing an assertion library at the unit, integration or end-to-end tier.
+description: Use when writing or naming any .NET test, or choosing an assertion library, at the unit, integration or end-to-end tier.
 ---
 
 # .NET testing

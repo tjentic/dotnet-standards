@@ -1,6 +1,6 @@
 ---
 name: error-handling-terminals
-description: Use when turning a Reunion Result or Option into an HTTP, worker or RPC response at a controller, endpoint or handler.
+description: Use when turning a Reunion Result or Option into an HTTP, worker or RPC response in a controller, endpoint or handler.
 ---
 
 # Result terminals

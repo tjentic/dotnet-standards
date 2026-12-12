@@ -1,6 +1,6 @@
 ---
 name: seeding-scope
-description: Use when writing a development or test seeder, a seeding simulator, or a fixture that needs seeded data, to decide what may be written directly.
+description: Use when writing a development or test seeder, a seeding simulator or a fixture that needs seeded data, to decide what may be written directly.
 ---
 
 # Seeding scope
