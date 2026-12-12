@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Use when asked to check a running Aspire application, inspect resource health or logs, or investigate local startup and synchronization.
+description: Use when checking a running Aspire application, inspecting resource health or logs, or investigating local startup and synchronization problems.
 ---
 
 # Debug an Aspire application

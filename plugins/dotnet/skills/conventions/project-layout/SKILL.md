@@ -1,6 +1,6 @@
 ---
 name: project-layout
-description: Use when laying out a .NET repository or service, naming its projects, or deciding which architecture-specific layout convention applies.
+description: Use when creating or renaming a .NET project, laying out a repository or service, or deciding which layout convention applies.
 ---
 
 # .NET project layout

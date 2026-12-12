@@ -1,6 +1,6 @@
 ---
 name: project-layout-modules
-description: "Use when laying out a modular .NET service or a layered shared library: layers, visibility, project naming, module facades and cross-module rules."
+description: "Use when laying out or changing a modular .NET service or a layered shared library: layers, visibility, project names, module facades and cross-module rules."
 ---
 
 # Module structure

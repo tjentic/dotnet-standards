@@ -1,6 +1,6 @@
 ---
 name: debug-e2e
-description: Use when a repository has both a service end-to-end tier and a browser end-to-end tier over one stack and both need sweeping in order.
+description: Use when sweeping failing scenarios, in order, in a repository with both a service and a browser end-to-end tier over one stack.
 ---
 
 # Sweep the service and browser end-to-end tiers

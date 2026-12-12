@@ -1,6 +1,6 @@
 ---
 name: debug-e2e-api
-description: Use when a service-level end-to-end scenario against the full deployed stack fails and you need to reproduce and repair it.
+description: Use when reproducing and repairing a failing service-level end-to-end scenario against the full deployed stack.
 ---
 
 # Debug a service end-to-end suite

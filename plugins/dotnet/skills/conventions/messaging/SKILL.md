@@ -1,6 +1,6 @@
 ---
 name: messaging
-description: Use when publishing integration events through an outbox or writing the processor that pumps a message-broker subscription to its handlers.
+description: Use when publishing integration events through an outbox, or writing the processor that pumps a message-broker subscription to its handlers.
 ---
 
 # Messaging

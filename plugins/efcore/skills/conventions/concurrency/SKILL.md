@@ -1,6 +1,6 @@
 ---
 name: concurrency
-description: "Use when writing an EF Core write that can race: a concurrency token, handling DbUpdateConcurrencyException, a pessimistic row lock, or an advisory lock."
+description: "Use when writing an EF Core write that can race: a concurrency token, handling DbUpdateConcurrencyException, a pessimistic row lock or an advisory lock."
 ---
 
 # EF Core concurrency

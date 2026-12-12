@@ -1,6 +1,6 @@
 ---
 name: domain-events
-description: Use when raising a domain event from an entity, writing a domain event handler, or translating a domain event into a published integration event.
+description: Use when raising a domain event from a C# entity, writing a domain event handler, or translating a domain event into a published integration event.
 ---
 
 # Domain events

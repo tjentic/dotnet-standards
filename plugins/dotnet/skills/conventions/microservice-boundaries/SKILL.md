@@ -1,6 +1,6 @@
 ---
 name: microservice-boundaries
-description: Use when deciding what a .NET service may depend on, how two services communicate, or which protocol an endpoint or client should use.
+description: Use when adding a dependency or call between .NET services, choosing how two services communicate, or choosing the protocol for an endpoint or client.
 ---
 
 # Service boundaries and communication

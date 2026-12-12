@@ -1,6 +1,6 @@
 ---
 name: dependency-injection
-description: Use when registering services with Microsoft.Extensions.DependencyInjection, writing a constructor that takes collaborators, or choosing a service lifetime.
+description: Use when writing a C# constructor that takes collaborators, registering services with Microsoft.Extensions.DependencyInjection, or choosing a service lifetime.
 ---
 
 # Dependency injection
