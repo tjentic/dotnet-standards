@@ -79,4 +79,4 @@ internal sealed class OrderEventsProcessor : BackgroundService
 
 ## Check
 
-Check that one processor owns each subscription, each message is handled in a fresh scope and settled by the processor, and auto-complete is off.
+Check that one processor owns each subscription, each message is handled in a fresh scope and settled by the processor, and auto-complete is off. Check that each handler is named `<Event>Handler` and holds only the business reaction.

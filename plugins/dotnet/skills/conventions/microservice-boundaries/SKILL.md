@@ -56,4 +56,4 @@ Map both in one Kestrel app. Keep HTTP/2 end to end, including through the produ
 
 ## Check
 
-For a new call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded. Check that a new endpoint or webhook is a minimal API unless it adds an action for a resource an existing controller already serves, that HTTP you don't own goes through Refit unless Refit can't model the call, and that no stateful singleton holds a typed client unless its endpoint is internal, stable and rarely used.
+For a new or changed call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded. Check that a new HTTP endpoint or webhook is a minimal API unless it adds an action for a resource an existing public API's controller already serves, that HTTP you don't own goes through Refit unless Refit can't model the call, and that no stateful singleton holds a typed client unless its endpoint is internal, stable and rarely used.
