@@ -82,4 +82,4 @@ The tasks are `debug-integration`, `debug-e2e-api`, `debug-e2e-ui` and `debug-e2
 
 ## Working on this repository
 
-Read [AGENTS.md](AGENTS.md). CI runs the plugin check from [plugin-template](https://github.com/tjentic/plugin-template), which verifies the layout, both manifests and every skill's frontmatter.
+Read [AGENTS.md](AGENTS.md). CI runs the plugin check from [plugin-template](https://github.com/tommystandards/plugin-template), which verifies the layout, both manifests and every skill's frontmatter.

@@ -7,7 +7,7 @@ beside it. The `dotnet` plugin and each framework plugin live under `plugins/`, 
 both of a plugin's manifests list its skill folders. Use the shared
 `dev:adopting-conventions` task for changes to a shared rule.
 
-Write each rule as [template:writing](https://github.com/tjentic/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says.
+Write each rule as [template:writing](https://github.com/tommystandards/plugin-template/blob/main/plugins/template/skills/conventions/writing/SKILL.md) says.
 
 ## Merging
 
