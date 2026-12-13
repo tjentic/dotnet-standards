@@ -1,6 +1,6 @@
 ---
 name: seeding-state
-description: Use when building seed state, writing a factory Seed method, sharing seed data between a producer, a consumer and tests, or making a seeder safe to rerun.
+description: Use when building seed state, writing a factory Seed method, sharing seed data between a producer, a consumer and tests, making a seeder safe to rerun, or reviewing any of these.
 ---
 
 # Seeding state

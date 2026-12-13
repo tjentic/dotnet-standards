@@ -1,6 +1,6 @@
 ---
 name: http-api
-description: "Use when writing or changing an ASP.NET Core HTTP endpoint or controller: DTO or Response types, Request records, action and route names, idempotency keys or rate limiting."
+description: "Use when writing, changing or reviewing an ASP.NET Core HTTP API, its endpoints, controllers or the application services behind them: DTO or Response types, Request records, action and route names, idempotency keys or rate limiting."
 ---
 
 # HTTP API contracts

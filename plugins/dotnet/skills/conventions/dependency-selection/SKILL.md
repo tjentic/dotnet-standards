@@ -1,6 +1,6 @@
 ---
 name: dependency-selection
-description: Use when adding or replacing a NuGet package or other .NET dependency, or choosing between a package and a platform facility.
+description: Use when adding or replacing a NuGet package or other .NET dependency, choosing between a package and a platform facility, or reviewing any of these.
 ---
 
 # .NET dependency selection

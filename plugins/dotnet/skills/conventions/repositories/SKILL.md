@@ -1,6 +1,6 @@
 ---
 name: repositories
-description: Use when writing, naming or reviewing a repository or store, its query and write methods or what it returns, or deciding where its boundary with the application lies.
+description: Use when writing, naming or reviewing a repository or store, its query and write methods or what it returns, or deciding where its boundary with the application lies, such as where resolution rules over persisted data belong.
 ---
 
 # Repository naming and contracts

@@ -1,6 +1,6 @@
 ---
 name: microservice-boundaries
-description: Use when deciding what a .NET service or its shared code may depend on, adding a call between services, or choosing how two services communicate and which protocol an endpoint or client uses.
+description: Use when deciding what a .NET service or its shared code may depend on, how two services communicate or an endpoint's or client's protocol, adding or changing a distributed service's calls, endpoints, webhooks or HTTP clients, or reviewing these.
 ---
 
 # Service boundaries and communication
@@ -41,7 +41,7 @@ services.AddGrpcClient<Proto.Escrow.EscrowClient>(options => options.Address = n
 
 ## HTTP surfaces
 
-- Write new endpoints, including webhooks, as minimal APIs. Existing public APIs keep their controllers and converge over time.
+- Write new endpoints, including webhooks, as minimal APIs. Existing public APIs keep their controllers and converge over time: a new action for a resource an existing controller already serves stays a controller action, and a new resource is a minimal API.
 - Consume HTTP you don't own through a typed Refit interface (`[Get]`, `[Post]`, registered with `AddRefitClient<T>()` with base address and auth handler). Use raw `HttpClient` only where Refit can't model the call.
 - Call your own services over gRPC, except with Refit during a temporary transition before a service has its RPC surface.
 - A typed client injected into a stateful singleton keeps one `HttpMessageHandler` for the process lifetime; allow that only for a stable, infrequently used internal endpoint, and keep hot or DNS-volatile clients scoped or transient.
@@ -56,4 +56,4 @@ Map both in one Kestrel app. Keep HTTP/2 end to end, including through the produ
 
 ## Check
 
-For a new call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded.
+For a new or changed call between services, name the consumer and check the protocol against the table, that no data service depends on another's runtime, and that no URL is hard-coded. Check that a new HTTP endpoint or webhook is a minimal API unless it adds an action for a resource an existing public API's controller already serves, that HTTP you don't own goes through Refit unless Refit can't model the call, and that no stateful singleton holds a typed client unless its endpoint is internal, stable and rarely used.

@@ -1,6 +1,6 @@
 ---
 name: testing-integration
-description: Use when writing or changing an ASP.NET Core integration test, its fixture, shared test setup, scoped-service access or test-class layout.
+description: Use when writing, changing or reviewing an ASP.NET Core integration test, its fixture, shared test setup, scoped-service access or test-class layout.
 ---
 
 # Integration tests

@@ -1,6 +1,6 @@
 ---
 name: event-dispatch
-description: "Use when dispatching domain events from EF Core: an interceptor, the save boundary, a transaction or outbox enlistment."
+description: "Use when dispatching domain events from EF Core or reviewing that code: an interceptor, the save boundary, a transaction or outbox enlistment."
 ---
 
 # EF Core event dispatch

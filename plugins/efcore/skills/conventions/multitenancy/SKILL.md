@@ -1,6 +1,6 @@
 ---
 name: multitenancy
-description: "Use when adding or changing EF Core tenant visibility: global query filters, a tenant-bound or tenant-independent read context, or IgnoreQueryFilters."
+description: "Use when adding, changing or reviewing EF Core tenant visibility: global query filters, a tenant-bound or tenant-independent read context, or IgnoreQueryFilters."
 ---
 
 # EF Core multitenancy

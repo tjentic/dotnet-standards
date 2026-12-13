@@ -1,6 +1,6 @@
 ---
 name: naming
-description: Use when naming or renaming any C# type, member, field, parameter or local, including while writing new code, or a pattern class such as a Factory, Provider or Resolver.
+description: Use when naming, renaming or reviewing the name of any C# type, member, field, parameter or local, including while writing new code, or a pattern class such as a Factory, Provider or Resolver.
 ---
 
 # C# naming

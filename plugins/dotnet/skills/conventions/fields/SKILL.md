@@ -1,6 +1,6 @@
 ---
 name: fields
-description: Use when declaring a C# field, writing a constructor, choosing between a primary constructor and explicit fields, or calling an inherited member.
+description: Use when declaring a C# field, writing a constructor, choosing between a primary constructor and explicit fields, calling an inherited member, or reviewing any of these.
 ---
 
 # Fields and member qualification

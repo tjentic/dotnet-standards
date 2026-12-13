@@ -1,6 +1,6 @@
 ---
 name: testing-unit
-description: Use when writing or changing an xUnit unit test class, its constructor-built system under test or an architecture-guard allowlist, or deciding whether a .NET test belongs at the unit tier.
+description: Use when writing, changing or reviewing an xUnit unit test class, its constructor-built system under test or an architecture-guard allowlist, or deciding whether a .NET test belongs at the unit tier.
 ---
 
 # Unit tests
